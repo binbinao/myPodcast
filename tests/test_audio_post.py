@@ -64,6 +64,19 @@ def _spiky(path: Path, *, seconds: float = 10) -> Path:
     return path
 
 
+def _impulse_train(path: Path, *, seconds: float = 20) -> Path:
+    """峰均比极大：几乎全静音 + 每 2s 一次 10ms 冲击（实测 I=-24.1 / TP=-1.54，
+    阶梯码率 + limiter 都够不到组合目标），用来钉住「不达标就失败、不静默发布」。"""
+    expr = r"if(lt(mod(t\,2)\,0.01)\,0.9\,0.001*sin(2*PI*220*t))"
+    subprocess.run(
+        ["ffmpeg", "-y", "-hide_banner", "-loglevel", "error",
+         "-f", "lavfi", "-i", f"aevalsrc={expr}:s=24000:d={seconds}",
+         "-ac", "1", "-ar", "24000", "-c:a", "libmp3lame", "-b:a", "96k", str(path)],
+        check=True,
+    )
+    return path
+
+
 def _probe(path: Path) -> dict:
     out = subprocess.run(
         ["ffprobe", "-v", "error", "-select_streams", "a:0",
@@ -109,6 +122,23 @@ class TestParseConfig(_TmpCase):
         with self.assertRaises(PipelineError):
             parse_audio_config({"audio": {"loudnorm": {"target_lufs": -3}}}, base_dir=self.tmp)
 
+    def test_string_intro_is_accepted(self) -> None:
+        intro = _tone(self.tmp / "intro.mp3", seconds=1)
+        acfg = parse_audio_config({"audio": {"intro": "intro.mp3"}}, base_dir=self.tmp)
+        self.assertEqual(acfg.intro, intro.resolve())
+
+    def test_non_path_intro_type_rejected(self) -> None:
+        with self.assertRaises(PipelineError):
+            parse_audio_config({"audio": {"intro": 42}}, base_dir=self.tmp)
+
+    def test_crossfade_not_shorter_than_intro_rejected(self) -> None:
+        _tone(self.tmp / "intro.mp3", seconds=1)
+        with self.assertRaises(PipelineError):
+            validate_audio_config(
+                {"audio": {"intro": {"path": "intro.mp3"}, "crossfade_sec": 1.5}},
+                base_dir=self.tmp,
+            )
+
     def test_disabled_without_intro_outro_needs_no_processing(self) -> None:
         acfg = parse_audio_config(
             {"audio": {"loudnorm": {"enabled": False}}}, base_dir=self.tmp
@@ -129,7 +159,7 @@ class TestPostprocess(_TmpCase):
         got = measure(mp3)
         self.assertLessEqual(abs(got["i"] - (-16.0)), TOLERANCE_LU,
                              f"整集响度应落在 -16±0.5 LUFS，实际 {got['i']}")
-        self.assertLessEqual(got["tp"], -1.5 + 0.1,
+        self.assertLessEqual(got["tp"], -1.5,
                              f"真峰值应 <= -1.5 dBTP，实际 {got['tp']}")
         fmt = _probe(mp3)
         self.assertEqual(fmt["channels"], 1, "输出必须保持单声道（dual_mono 口径）")
@@ -143,7 +173,7 @@ class TestPostprocess(_TmpCase):
         got = measure(mp3)
         self.assertLessEqual(abs(got["i"] - (-16.0)), TOLERANCE_LU,
                              f"陡峭内容也应落进 -16±0.5，实际 {got['i']}")
-        self.assertLessEqual(got["tp"], -1.5 + 0.1,
+        self.assertLessEqual(got["tp"], -1.5,
                              f"真峰值应 <= -1.5 dBTP，实际 {got['tp']}")
         fmt = _probe(mp3)
         self.assertEqual(fmt["channels"], 1)
@@ -215,6 +245,15 @@ class TestPostprocess(_TmpCase):
             with self.assertRaises(PipelineError):
                 postprocess_episode(mp3, {"audio": {}}, base_dir=self.tmp)
 
+    def test_unreachable_target_raises_and_keeps_old_file(self) -> None:
+        mp3 = _impulse_train(self.tmp / "episode.mp3")
+        before = mp3.read_bytes()
+        with self.assertRaises(PipelineError):
+            postprocess_episode(mp3, {"audio": {}}, base_dir=self.tmp)
+        self.assertEqual(mp3.read_bytes(), before, "未达标时不能覆盖原文件")
+        leftovers = list(self.tmp.glob(".pp*"))
+        self.assertEqual(leftovers, [], f"失败后不应残留临时文件: {leftovers}")
+
     def test_validate_rejects_undecodable_intro(self) -> None:
         bad = self.tmp / "intro.mp3"
         bad.write_bytes(b"junk" * 500)
@@ -226,7 +265,72 @@ class TestPostprocess(_TmpCase):
 
 @unittest.skipUnless(HAS_FFMPEG, "需要 ffmpeg/ffprobe")
 class TestBuildIntegration(_TmpCase):
-    """build.run_one 必须在 TTS 返回之后调用后处理，并把后处理后的 duration/size 写进 manifest。"""
+    """build 侧的失败语义：配置错误在 TTS 前失败；后处理失败保留旧成片。"""
+
+    def _draft(self) -> Path:
+        draft = self.tmp / "drafts" / "series-x" / "ep-01.md"
+        draft.parent.mkdir(parents=True)
+        draft.write_text(
+            """---
+title: "测试集"
+series: "X 系列"
+series_slug: "series-x"
+episode: 1
+total: 1
+---
+[host] 这是一段测试文字，长度足够，不会触发段落为空保护。
+""",
+            encoding="utf-8",
+        )
+        return draft
+
+    def test_run_rejects_missing_intro_before_tts(self) -> None:
+        from src import build as build_mod
+
+        draft = self._draft()
+        out_dir = self.tmp / "out"
+        out_dir.mkdir()
+        config = self.tmp / "config.yaml"
+        config.write_text(
+            "tts:\n  backend: edge-tts\naudio:\n  intro:\n    path: missing-intro.mp3\n",
+            encoding="utf-8",
+        )
+        with mock.patch.object(build_mod, "build_episode_audio",
+                               side_effect=AssertionError("TTS 不应被调用")) as tts:
+            with self.assertRaises(PipelineError):
+                build_mod.run(draft.parent, out_dir, config)
+        tts.assert_not_called()
+
+    def test_run_one_restores_published_mp3_on_postprocess_failure(self) -> None:
+        from src import build as build_mod
+        from src.naming import ep_output_dir
+
+        draft = self._draft()
+        out_dir = self.tmp / "out"
+        out_dir.mkdir()
+        ep_dir = Path(ep_output_dir(str(out_dir), "X 系列", 1, "series-x"))
+        ep_dir.mkdir(parents=True)
+        published = ep_dir / "episode.mp3"
+        _tone(published, seconds=2)
+        before = published.read_bytes()
+
+        def fake_build(segments, voice_map, cfg, out, title, **kwargs):
+            mp3 = Path(ep_output_dir(str(out), "X 系列", 1, "series-x")) / "episode.mp3"
+            _tone(mp3, seconds=3, volume=0.5)
+            return mp3, 3
+
+        cfg = {
+            "podcast": {}, "tts": {"backend": "edge-tts"}, "llm": {"enable": False},
+            "audio": {"loudnorm": {"enabled": True}},
+        }
+        with mock.patch.object(build_mod, "build_episode_audio", side_effect=fake_build):
+            with mock.patch.object(build_mod, "postprocess_episode",
+                                   side_effect=PipelineError("后处理未达标")):
+                with self.assertRaises(PipelineError):
+                    build_mod.run_one(draft, out_dir, cfg, base_dir=self.tmp)
+
+        self.assertEqual(published.read_bytes(), before, "后处理失败必须还原上一次发布的 mp3")
+        self.assertEqual(list(ep_dir.glob(".*.pre-post")), [], "临时备份不能残留")
 
     def test_run_one_postprocesses_and_syncs_manifest(self) -> None:
         from src import build as build_mod
@@ -326,6 +430,76 @@ class TestBackfill(_TmpCase):
         for entry in manifest["episodes"]:
             self.assertGreater(entry["duration"], 0)
             self.assertGreater(entry["size"], 4096)
+
+    def _seed_manifest(self, out: Path, keys: list[tuple[str, int]]) -> None:
+        episodes = []
+        for slug, idx in keys:
+            episodes.append({
+                "_key": f"{slug}::ep-{idx:02d}", "slug": slug, "ep_index": idx,
+                "title": f"{slug} {idx}", "series": slug, "episode": idx, "total": len(keys),
+                "duration": 0, "size": 0,
+                "url": f"series/{slug}/ep-{idx:02d}/episode.mp3",
+                "date": "2026-01-01", "created": "2026-01-01", "updated": "2026-01-01",
+                "format": "solo", "chapter": "", "voice": "", "description": "",
+                "subtitle": "", "source_hash": None,
+            })
+        (out / "manifest.json").write_text(json.dumps({"episodes": episodes}), encoding="utf-8")
+
+    def test_backfill_is_idempotent_with_intro(self) -> None:
+        out = self.tmp / "output"
+        ep_dir = out / "series" / "demo" / "ep-01"
+        ep_dir.mkdir(parents=True)
+        _tone(ep_dir / "episode.mp3", seconds=4)
+        _tone(self.tmp / "intro.mp3", seconds=1)
+        self._seed_manifest(out, [("demo", 1)])
+        cfg = {
+            "audio": {"intro": {"path": "intro.mp3"}},
+            "podcast": {"title": "T", "website": "https://example.com"},
+        }
+        first = backfill(out, cfg, base_dir=self.tmp)
+        self.assertEqual(first["done"], ["demo::ep-01"])
+        mp3 = ep_dir / "episode.mp3"
+        duration_once = json.loads((out / "manifest.json").read_text(encoding="utf-8"))["episodes"][0]["duration"]
+
+        second = backfill(out, cfg, base_dir=self.tmp)
+        self.assertEqual(second["done"], [], "已回填过的集不能再次拼接 intro")
+        self.assertEqual(second["skipped"], ["demo::ep-01"])
+        manifest = json.loads((out / "manifest.json").read_text(encoding="utf-8"))
+        self.assertEqual(manifest["episodes"][0]["duration"], duration_once)
+        self.assertIn("audio_post", manifest["episodes"][0], "manifest 应记后处理指纹")
+        self.assertGreater(mp3.stat().st_size, 0)
+
+    def test_backfill_partial_failure_still_persists_successes(self) -> None:
+        out = self.tmp / "output"
+        good = out / "series" / "demo" / "ep-01"
+        bad = out / "series" / "demo" / "ep-02"
+        good.mkdir(parents=True)
+        bad.mkdir(parents=True)
+        _tone(good / "episode.mp3", seconds=3)
+        (bad / "episode.mp3").write_bytes(b"not audio" * 200)
+        self._seed_manifest(out, [("demo", 1), ("demo", 2)])
+        cfg = {"audio": {"loudnorm": {"enabled": True}},
+               "podcast": {"title": "T", "website": "https://example.com"}}
+
+        with self.assertRaises(PipelineError):
+            backfill(out, cfg, base_dir=self.tmp)
+
+        manifest = json.loads((out / "manifest.json").read_text(encoding="utf-8"))
+        entry = next(e for e in manifest["episodes"] if e["_key"] == "demo::ep-01")
+        self.assertGreater(entry["duration"], 0, "成功的集必须已写入 manifest")
+        self.assertGreater(entry["size"], 0)
+        self.assertIn("audio_post", entry)
+        self.assertTrue((out / "feed.xml").is_file(), "成功集应触发 feed 重建")
+
+    def test_backfill_only_unmatched_raises(self) -> None:
+        out = self.tmp / "output"
+        ep_dir = out / "series" / "demo" / "ep-01"
+        ep_dir.mkdir(parents=True)
+        _tone(ep_dir / "episode.mp3", seconds=2)
+        self._seed_manifest(out, [("demo", 1)])
+        with self.assertRaises(PipelineError):
+            backfill(out, {"audio": {"loudnorm": {"enabled": True}}},
+                     base_dir=self.tmp, only=["demo::ep-09"])
 
     def test_backfill_refuses_when_no_processing_needed(self) -> None:
         out = self.tmp / "output"

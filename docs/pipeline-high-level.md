@@ -47,11 +47,11 @@ flowchart LR
 - **音频后处理**（`src/audio_post.py`，在 TTS 返回之后、写 shownotes/manifest 之前）：
   - 顺序 intro → 正文 → outro（`acrossfade`，`audio.crossfade_sec`，0 = 硬切），再整集两遍 loudnorm。
   - 目标 **-16 LUFS / -1.5 dBTP**，口径 `dual_mono=true`（单声道在立体声设备上被复制成两路；普通单声道读数约 -19）。
-  - 输出固定 mono / 44.1 kHz，默认 128 kbps；编码后复测，偏差 > 0.5 LU 时从 PCM 带增益再编码（无有损代际）。
+  - 输出固定 mono / 44.1 kHz，默认 128 kbps；编码后复测，偏差 > 0.3 LU 时从同一份 PCM 带增益再编码（无有损代际）；仍未落进 -16±0.5 LU / TP≤-1.5 dBTP 就升码率（192k → 256k），只有最终选中的那档真正编码一次。
   - 峰值受限内容（TP 已顶到 -1.5 时 loudnorm 只能到 ~-16.4）：先做 ≤1 dB 的 alimiter 顶推，仍不达标再升码率（192k → 256k，只有极少数集触发，日志会写明用了哪档）。
   - 开关：`audio.loudnorm.enabled: false` 且未配 intro/outro ⇒ 完全跳过后处理，字节与旧行为一致。
-  - 存量回填：`python -m src.audio_post --backfill [--jobs 6] [--only series::ep-01]`，同步 manifest 的 duration/size。
-  - 失败语义：缺 ffmpeg / 输入损坏 ⇒ `PipelineError`（build 计入 `EXIT_PIPELINE_FAIL`），旧 mp3 保留、无临时文件残留。
+  - 存量回填：`python -m src.audio_post --backfill [--jobs 6] [--only series::ep-01]`，同步 manifest 的 duration/size 并写入 `audio_post` 后处理指纹；已按同一套 intro/outro 回填过的集直接跳过（幂等），配置变了会拒绝重拼片头避免叠层。
+  - 失败语义：缺 ffmpeg / 输入损坏 / 目标不可达（阶梯耗尽仍未达标）⇒ `PipelineError`（build 计入 `EXIT_PIPELINE_FAIL`），旧 mp3 保留、无临时文件残留；回填部分失败时先落盘成功集再报错。
 
 ## 文件位置
 

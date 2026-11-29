@@ -8,6 +8,7 @@ from __future__ import annotations
 
 import argparse
 import re
+import shutil
 import sys
 from pathlib import Path
 
@@ -16,7 +17,7 @@ from typing import Any
 
 import yaml
 
-from .audio_post import postprocess_episode, validate_audio_config
+from .audio_post import parse_audio_config, postprocess_episode, probe_duration_sec, validate_audio_config
 from .feed import build_feed, build_index, register_episode, write_shownotes
 from .log import logger as log
 from .ingest import parse_script, slugify
@@ -162,18 +163,36 @@ def run_one(
         size = mp3.stat().st_size
         log.info(f"      → (skip) {mp3}  ({duration // 60}分{duration % 60}秒, {size // 1024}KB)")
     else:
-        mp3, duration = build_episode_audio(
-            segments, voice_map, cfg, out_dir, title,
-            series_title=series_title_v,
-            series_slug=series_slug,
-            ep_index=ep_index,
-        )
-        ep_dir = mp3.parent
-        # 后处理：intro/outro 拼接 + 响度标准化（src/audio_post.py）。
-        # 返回 None = 未启用且无 intro/outro ⇒ 完全跳过后处理，与原行为字节一致。
-        post = postprocess_episode(mp3, cfg, base_dir=base_dir)
-        if post is not None:
-            duration, size = post
+        # backend 直接写最终发布路径（没有 temp，见 src/backends/base.py），TTS 一跑完
+        # 旧成片就没了。所以在 TTS 之前先把上一次发布的那份备份出来：后处理失败时还原，
+        # 验收要求的「旧 mp3 保留」才在 build 路径上成立。
+        from .naming import ep_output_dir as _ep_out_dir
+        ep_dir = Path(_ep_out_dir(str(out_dir), series_title_v, ep_index, series_slug))
+        published = ep_dir / "episode.mp3"
+        acfg = parse_audio_config(cfg, base_dir=base_dir)
+        backup: Path | None = None
+        if acfg.needs_processing and published.is_file():
+            backup = published.with_name(f".{published.name}.pre-post")
+            shutil.copy2(published, backup)
+        try:
+            mp3, duration = build_episode_audio(
+                segments, voice_map, cfg, out_dir, title,
+                series_title=series_title_v,
+                series_slug=series_slug,
+                ep_index=ep_index,
+            )
+            # 后处理：intro/outro 拼接 + 响度标准化（src/audio_post.py）。
+            # 返回 None = 未启用且无 intro/outro ⇒ 完全跳过后处理，与原行为字节一致。
+            processed = postprocess_episode(mp3, acfg)
+        except BaseException:
+            if backup is not None:
+                shutil.move(str(backup), str(published))
+            raise
+        else:
+            if backup is not None:
+                backup.unlink(missing_ok=True)
+        if processed is not None:
+            duration, size = processed
         else:
             size = mp3.stat().st_size
         log.info(f"      → {mp3}  ({duration // 60}分{duration % 60}秒, {size // 1024}KB)")
@@ -210,16 +229,8 @@ def _is_unchanged(meta_pre: dict[str, Any], old: dict[str, Any]) -> bool:
 
 
 def _ffprobe_duration(mp3: Path) -> int:
-    import subprocess
-    r = subprocess.run(
-        ["ffprobe", "-v", "error", "-show_entries", "format=duration",
-         "-of", "default=nw=1:nk=1", str(mp3)],
-        capture_output=True, text=True,
-    )
-    try:
-        return int(float(r.stdout.strip()))
-    except ValueError:
-        return 0
+    """manifest 的时长口径。实现统一在 audio_post，避免回填与 build 记出两种时长。"""
+    return probe_duration_sec(mp3)
 
 
 def run(

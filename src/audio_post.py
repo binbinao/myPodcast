@@ -61,7 +61,10 @@ PCM_SAMPLE_RATE = 48000          # loudnorm 内部按 192 kHz 处理，PCM 中�
 # --- 验收容差 ---------------------------------------------------------------
 TOLERANCE_LU = 0.5               # PCM 域 |I - target| 超过此值 → offset 校正
 ENCODE_TOLERANCE_LU = 0.3        # mp3 编码后 |I - target| 超过此值 → 从 PCM 补一次增益
-TP_TOLERANCE_DB = 0.1            # mp3 编码可能带来 ~0.1 dB 峰值抬升，留一点余量
+TP_ENCODE_JITTER_DB = 0.05       # 编码可能带来 ~0.05 dB 峰值抬升，留作补增益的上限余量
+MIN_GAIN_DB = 0.05               # 小于此值的增益补偿没有意义（编码一次的成本更高）
+PEAK_LIMITED_MARGIN_DB = 0.15    # PCM 峰值距上限 <0.15 dB 视为「峰值受限」，才允许 limiter 顶推
+LIMITER_MIN_DEV_LU = 0.15        # 响度差 >0.15 LU 才值得冒压动态的风险顶推
 MAX_OFFSET_CORRECTIONS = 2       # PCM 域最多校正次数（不循环编码 mp3）
 LIMITER_MAX_PUSH_DB = 1.0        # 峰值受限内容的 limiter 顶推上限（更大就明显压动态了）
 LIMITER_TP_MARGIN_DB = 0.2       # alimiter 限的是采样峰值，真峰值通常高 0.1~0.2 dB
@@ -70,6 +73,7 @@ DEFAULT_TARGET_LUFS = -16.0
 DEFAULT_TRUE_PEAK_DB = -1.5
 DEFAULT_LRA = 11.0
 DEFAULT_CROSSFADE_SEC = 0.5
+
 
 def _measure_filter(*, dual_mono: bool) -> str:
     """测量滤镜。dual_mono=true 是「单声道在立体声设备上播放」的口径（+3 LU）。"""
@@ -119,14 +123,33 @@ def _as_path(value: Any, field: str, base_dir: Path) -> Path | None:
     return p
 
 
+def _path_field(raw: Any, field: str) -> Any:
+    """intro/outro 的取值：null、{path: ...}、或直接给路径字符串。
+
+    字符串写法是最容易被写出来的形式；早先只认 mapping，写错时会被静默忽略
+    （成品没片头也不报错），这里显式接受字符串、其余类型一律 fail fast。
+    """
+    if raw in (None, ""):
+        return None
+    if isinstance(raw, Mapping):
+        return raw.get("path")
+    if isinstance(raw, (str, os.PathLike)):
+        return raw
+    raise PipelineError(
+        f"config 的 {field} 必须是 {{path: ...}}、路径字符串或 null，当前是 {raw!r}"
+    )
+
+
 def parse_audio_config(cfg: Mapping[str, Any], *, base_dir: Path | None = None) -> AudioConfig:
     """把 cfg["audio"] 解析成 AudioConfig。
 
     缺省值即「默认开启 loudnorm、无 intro/outro、crossfade 0.5s」——与 issue #4 的
     拍板一致。未配置 audio 节的旧 config 也按默认值走。
     """
+    if not isinstance(cfg, Mapping):
+        raise PipelineError(f"config 顶层必须是 mapping，当前是 {type(cfg).__name__}")
     base = Path(base_dir) if base_dir is not None else Path.cwd()
-    audio = (cfg.get("audio") or {}) if isinstance(cfg, Mapping) else {}
+    audio = cfg.get("audio") or {}
     if not isinstance(audio, Mapping):
         raise PipelineError("config 的 audio 节必须是 mapping")
 
@@ -150,9 +173,8 @@ def parse_audio_config(cfg: Mapping[str, Any], *, base_dir: Path | None = None) 
     if not 1.0 <= lra <= 50.0:
         raise PipelineError(f"audio.loudnorm.lra 必须在 1..50 之间，当前是 {lra}")
 
-    intro_raw, outro_raw = audio.get("intro"), audio.get("outro")
-    intro_val = intro_raw.get("path") if isinstance(intro_raw, Mapping) else None
-    outro_val = outro_raw.get("path") if isinstance(outro_raw, Mapping) else None
+    intro_val = _path_field(audio.get("intro"), "audio.intro")
+    outro_val = _path_field(audio.get("outro"), "audio.outro")
 
     crossfade = _as_float(audio.get("crossfade_sec"), "audio.crossfade_sec", DEFAULT_CROSSFADE_SEC)
     if crossfade < 0:
@@ -176,8 +198,19 @@ def validate_audio_config(cfg: Mapping[str, Any], *, base_dir: Path | None = Non
         return acfg
     _require_ffmpeg()
     for role, path in (("intro", acfg.intro), ("outro", acfg.outro)):
-        if path is not None:
-            _probe_audio_stream(path, role=role)
+        if path is None:
+            continue
+        _probe_audio_stream(path, role=role)
+        # acrossfade 会按较短的一侧截断：crossfade 不短于片头/片尾时整段被吃掉，
+        # ffmpeg 不会报错，必须在开跑前拦下来（body 的时长要到 TTS 之后才知道，
+        # 在 postprocess_episode 里补一条同样的校验）。
+        dur = probe_duration_float(path)
+        if acfg.crossfade_sec > 0 and dur <= acfg.crossfade_sec:
+            raise PipelineError(
+                f"{role} 时长 {dur:.2f}s 不大于 audio.crossfade_sec={acfg.crossfade_sec}s，"
+                "acrossfade 会把整段吃掉",
+                hint="缩短 audio.crossfade_sec，或换更长的 intro/outro。",
+            )
     return acfg
 
 
@@ -222,17 +255,24 @@ def _probe_audio_stream(path: Path, *, role: str = "input") -> None:
         )
 
 
-def probe_duration_sec(path: Path) -> int:
-    """整秒时长（截断，与 src/build.py::_ffprobe_duration 的 manifest 口径一致）。"""
-    proc = subprocess.run(
+def probe_duration_float(path: Path) -> float:
+    """精确时长（秒）；解析不出来就报错，不能静默当 0 让 manifest 记错。"""
+    proc = _run(
         ["ffprobe", "-v", "error", "-show_entries", "format=duration",
          "-of", "default=nw=1:nk=1", str(path)],
-        capture_output=True, text=True,
+        step=f"读取时长 {path.name}",
     )
     try:
-        return int(float(proc.stdout.strip()))
-    except ValueError:
-        return 0
+        return float((proc.stdout or "").strip())
+    except ValueError as e:
+        raise PipelineError(
+            f"无法解析 {path.name} 的时长: {(proc.stdout or '').strip()!r}"
+        ) from e
+
+
+def probe_duration_sec(path: Path) -> int:
+    """整秒时长（截断，manifest 的统一口径）。"""
+    return int(probe_duration_float(path))
 
 
 def _last_json(text: str) -> dict[str, Any]:
@@ -291,28 +331,30 @@ def _loudnorm_args(acfg: AudioConfig, measured: dict[str, float] | None, offset:
     return "loudnorm=" + ":".join(parts)
 
 
-def _concat_chain(acfg: AudioConfig, *, n_inputs: int) -> tuple[str, str]:
-    """构造「各输入归一化 mono/48k + intro->正文->outro 拼接」的滤镜片段。
+_BODY = "body"
 
-    返回 (滤镜串, 拼接结果标签)。输入顺序：intro（若有）-> 正文 -> outro（若有）。
+
+def _concat_chain(acfg: AudioConfig, *, n_inputs: int) -> str:
+    """构造「各输入归一化 mono/48k + intro->正文->outro 拼接」的滤镜串。
+
+    输入顺序：intro（若有）-> 正文 -> outro（若有）；拼接结果标签固定为 [_BODY]。
     """
-    labels = []
     parts = []
     for i in range(n_inputs):
         parts.append(
             f"[{i}:a]aresample={PCM_SAMPLE_RATE},"
             f"aformat=sample_fmts=fltp:channel_layouts=mono[s{i}]"
         )
-        labels.append(f"s{i}")
+    labels = [f"s{i}" for i in range(n_inputs)]
 
     if n_inputs == 1:
-        parts.append("[s0]anull[body]")
-        return ";".join(parts), "body"
+        parts.append(f"[s0]anull[{_BODY}]")
+        return ";".join(parts)
 
     if acfg.crossfade_sec <= 0:
         joined = "".join(f"[{lab}]" for lab in labels)
-        parts.append(f"{joined}concat=n={n_inputs}:v=0:a=1[body]")
-        return ";".join(parts), "body"
+        parts.append(f"{joined}concat=n={n_inputs}:v=0:a=1[{_BODY}]")
+        return ";".join(parts)
 
     acc = labels[0]
     for k, nxt in enumerate(labels[1:], start=1):
@@ -321,12 +363,12 @@ def _concat_chain(acfg: AudioConfig, *, n_inputs: int) -> tuple[str, str]:
             f"[{acc}][{nxt}]acrossfade=d={acfg.crossfade_sec}:c1=tri:c2=tri[{out}]"
         )
         acc = out
-    parts.append(f"[{acc}]anull[body]")
-    return ";".join(parts), "body"
+    parts.append(f"[{acc}]anull[{_BODY}]")
+    return ";".join(parts)
 
 
-def _ffmpeg_inputs(mp3: Path, acfg: AudioConfig) -> list[str]:
-    """返回 ffmpeg 输入参数，顺序：intro（若有）-> 正文 -> outro（若有）。"""
+def _ffmpeg_inputs(mp3: Path, acfg: AudioConfig) -> tuple[list[str], int]:
+    """返回 (ffmpeg 输入参数, 输入个数)，顺序：intro（若有）-> 正文 -> outro（若有）。"""
     order: list[Path] = []
     if acfg.intro is not None:
         order.append(acfg.intro)
@@ -336,7 +378,73 @@ def _ffmpeg_inputs(mp3: Path, acfg: AudioConfig) -> list[str]:
     args: list[str] = []
     for p in order:
         args += ["-i", str(p)]
-    return args
+    return args, len(order)
+
+
+def _measure_chain_loudness(inputs: list[str], chain: str, mp3: Path) -> dict[str, float]:
+    """pass 1：测量「拼接后、归一化前」的响度（intro/outro 也计入整体）。"""
+    proc = _run(
+        ["ffmpeg", "-hide_banner", "-nostats", *inputs,
+         "-filter_complex", chain + f";[{_BODY}]" + _measure_filter(dual_mono=True),
+         "-f", "null", "-"],
+        step=f"测量 {mp3.name}（第一遍）",
+    )
+    raw = _last_json(proc.stderr or "")
+    return {
+        "i": float(raw["input_i"]),
+        "tp": float(raw["input_tp"]),
+        "lra": float(raw["input_lra"]),
+        "thresh": float(raw["input_thresh"]),
+    }
+
+
+def _render_pcm(
+    inputs: list[str],
+    chain: str,
+    mp3: Path,
+    acfg: AudioConfig,
+    *,
+    measured: dict[str, float] | None,
+    offset: float = 0.0,
+    gain_db: float = 0.0,
+    limiter_push: float = 0.0,
+) -> tuple[Path, str]:
+    """渲染一版归一化后的 PCM，返回 (wav 路径, loudnorm 的 normalization_type)。"""
+    stages = [_loudnorm_args(acfg, measured, offset)] if acfg.loudnorm_enabled else ["anull"]
+    if gain_db:
+        stages.append(f"volume={gain_db:.2f}dB")
+    if limiter_push:
+        # alimiter 限的是采样峰值，真峰值通常再高 0.1~0.2 dB，按 margin 收紧上限
+        limit_lin = 10 ** ((acfg.true_peak_db - LIMITER_TP_MARGIN_DB) / 20)
+        stages.append(
+            f"volume={limiter_push:.2f}dB,"
+            f"alimiter=limit={limit_lin:.4f}:attack=5:release=50:level=disabled"
+        )
+    render_chain = chain + f";[{_BODY}]" + ",".join(stages) + "[out]"
+
+    wav = _new_tmp(mp3.parent, ".pp", ".wav")
+    proc = _run(
+        ["ffmpeg", "-y", "-hide_banner", "-nostats", *inputs,
+         "-filter_complex", render_chain, "-map", "[out]",
+         "-ar", str(PCM_SAMPLE_RATE), "-ac", "1", "-c:a", "pcm_f32le", str(wav)],
+        step=f"渲染 PCM {mp3.name}",
+    )
+    norm_type = "unknown"
+    if acfg.loudnorm_enabled:
+        try:
+            norm_type = str(_last_json(proc.stderr or "")["normalization_type"])
+        except (PipelineError, KeyError):
+            pass  # 拿不到不影响产物，日志里保持 unknown
+    return wav, norm_type
+
+
+def _encode_mp3(wav: Path, out: Path, *, bitrate: str, gain_db: float = 0.0) -> None:
+    cmd = ["ffmpeg", "-y", "-hide_banner", "-nostats", "-i", str(wav),
+           "-map_metadata", "-1", "-ar", str(OUTPUT_SAMPLE_RATE), "-ac", "1"]
+    if gain_db:
+        cmd += ["-af", f"volume={gain_db:.2f}dB"]
+    cmd += ["-c:a", "libmp3lame", "-b:a", bitrate, str(out)]
+    _run(cmd, step=f"编码 mp3 {out.name}（{bitrate}）")
 
 
 # ---------------------------------------------------------------------------
@@ -353,7 +461,8 @@ def postprocess_episode(
     返回 (duration_sec, size_bytes)（替换后重新测量）；当 audio.loudnorm.enabled
     为 false 且没有配置 intro/outro 时返回 None —— 调用方据此保持原行为（字节一致）。
 
-    失败时抛 PipelineError，旧 mp3 原样保留，不写半成品。
+    失败时抛 PipelineError，旧 mp3 原样保留，不写半成品；阶梯码率全部用尽仍不达标
+    也抛错（静默发布一个「已知不合规」的成片比失败更糟）。
     """
     mp3 = Path(mp3)
     acfg = cfg if isinstance(cfg, AudioConfig) else parse_audio_config(cfg, base_dir=base_dir)
@@ -362,133 +471,105 @@ def postprocess_episode(
 
     _require_ffmpeg()
     _probe_audio_stream(mp3, role="正文")
+    # 正文比 crossfade 还短时 acrossfade 会把整段吃掉，ffmpeg 不会报错，提前拦下
+    if acfg.crossfade_sec > 0:
+        body_dur = probe_duration_float(mp3)
+        if body_dur <= acfg.crossfade_sec:
+            raise PipelineError(
+                f"正文时长 {body_dur:.2f}s 不大于 audio.crossfade_sec={acfg.crossfade_sec}s，"
+                "acrossfade 会把整段吃掉",
+                hint="缩短 audio.crossfade_sec，或换更长的 intro/outro。",
+            )
 
-    inputs = _ffmpeg_inputs(mp3, acfg)
-    chain, body = _concat_chain(acfg, n_inputs=len(inputs) // 2)
+    inputs, n_inputs = _ffmpeg_inputs(mp3, acfg)
+    chain = _concat_chain(acfg, n_inputs=n_inputs)
 
     wav: Path | None = None
     tmp_mp3: Path | None = None
     try:
-        # pass 1：测量「拼接后、归一化前」的响度（intro/outro 也计入整体）
-        measure_chain = chain + f";[{body}]" + _measure_filter(dual_mono=True)
-        proc = _run(
-            ["ffmpeg", "-hide_banner", "-nostats", *inputs,
-             "-filter_complex", measure_chain, "-f", "null", "-"],
-            step=f"测量 {mp3.name}（第一遍）",
+        measured = (
+            _measure_chain_loudness(inputs, chain, mp3) if acfg.loudnorm_enabled else None
         )
-        raw = _last_json(proc.stderr or "")
-        measured = {
-            "i": float(raw["input_i"]),
-            "tp": float(raw["input_tp"]),
-            "lra": float(raw["input_lra"]),
-            "thresh": float(raw["input_thresh"]),
-        }
-
         offset = 0.0
+        gain_db = 0.0
         norm_type = "unknown"
+        got: dict[str, float] | None = None
+
         for attempt in range(MAX_OFFSET_CORRECTIONS + 1):
-            norm = _loudnorm_args(acfg, measured, offset) if acfg.loudnorm_enabled else "anull"
-            render_chain = chain + f";[{body}]" + norm + "[out]"
-            wav = _new_tmp(mp3.parent, ".pp", ".wav")
-            render = _run(
-                ["ffmpeg", "-y", "-hide_banner", "-nostats", *inputs,
-                 "-filter_complex", render_chain, "-map", "[out]",
-                 "-ar", str(PCM_SAMPLE_RATE), "-ac", "1", "-c:a", "pcm_f32le", str(wav)],
-                step=f"渲染 PCM {mp3.name}",
+            if wav is not None:
+                wav.unlink(missing_ok=True)
+            wav, norm_type = _render_pcm(
+                inputs, chain, mp3, acfg,
+                measured=measured, offset=offset, gain_db=gain_db,
             )
-            if acfg.loudnorm_enabled:
-                try:
-                    norm_type = str(_last_json(render.stderr or "")["normalization_type"])
-                except (PipelineError, KeyError):
-                    pass  # 拿不到不影响产物，日志里保持 unknown
             if not acfg.loudnorm_enabled:
                 break
             got = measure(wav)
             log.debug(
                 f"[audio] {mp3.name} PCM 复测 I={got['i']:.2f} TP={got['tp']:.2f} "
-                f"(offset={offset:+.2f}, 第 {attempt + 1} 次)"
+                f"(offset={offset:+.2f} gain={gain_db:+.2f} {norm_type}, 第 {attempt + 1} 次)"
             )
             in_target = abs(got["i"] - acfg.target_lufs) <= TOLERANCE_LU
-            peak_ok = got["tp"] <= acfg.true_peak_db + TP_TOLERANCE_DB
+            peak_ok = got["tp"] <= acfg.true_peak_db
             if in_target and peak_ok:
                 break
             if attempt >= MAX_OFFSET_CORRECTIONS:
                 log.warning(
-                    f"[audio] {mp3.name} 响度未收敛：I={got['i']:.1f} LUFS "
+                    f"[audio] {mp3.name} 响度未在 PCM 域收敛：I={got['i']:.1f} LUFS "
                     f"(target {acfg.target_lufs})，TP={got['tp']:.1f} dBTP"
                 )
                 break
-            offset += acfg.target_lufs - got["i"]
-            wav.unlink(missing_ok=True)
-            wav = None
-
-        if acfg.loudnorm_enabled and wav is not None:
             dev = acfg.target_lufs - got["i"]
-            peak_limited = got["tp"] >= acfg.true_peak_db - 0.15
-        else:
-            dev = 0.0
-            peak_limited = False
+            # ffmpeg 9.x 在 linear=true 且给了 measured_* 时会忽略 offset（实测），
+            # 只有 dynamic 模式才吃 offset —— linear 只能改增益后重渲。
+            if norm_type == "linear":
+                gain_db += dev
+            else:
+                offset += dev
 
-        # 峰值受限内容：loudnorm 在 TP 顶到 -1.5 时只能到 ~-16.4，而 128k 编码还会再掉
-        # ~0.4 LU。此时用一级温和 limiter（限幅 ≤1 dB）把 PCM 顶到目标，编码后再靠增益补偿。
-        # 只有 TP 已经贴着上限、响度仍低于目标时才走这条；普通内容永远走不到。
-        if acfg.loudnorm_enabled and wav is not None and dev > 0.15 and peak_limited:
-            push = min(dev, LIMITER_MAX_PUSH_DB)
-            limit_lin = 10 ** ((acfg.true_peak_db - LIMITER_TP_MARGIN_DB) / 20)
-            norm = _loudnorm_args(acfg, measured, offset)
-            render_chain = (
-                chain + f";[{body}]" + norm
-                + f",volume={push:.2f}dB,"
-                + f"alimiter=limit={limit_lin:.4f}:attack=5:release=50:level=disabled"
-                + "[out]"
-            )
-            wav.unlink(missing_ok=True)
-            wav = _new_tmp(mp3.parent, ".pp", ".wav")
-            _run(
-                ["ffmpeg", "-y", "-hide_banner", "-nostats", *inputs,
-                 "-filter_complex", render_chain, "-map", "[out]",
-                 "-ar", str(PCM_SAMPLE_RATE), "-ac", "1", "-c:a", "pcm_f32le", str(wav)],
-                step=f"渲染 PCM {mp3.name}（limiter 顶推）",
-            )
-            got = measure(wav)
-            log.debug(
-                f"[audio] {mp3.name} 峰值受限：limiter 顶推 {push:+.2f} dB → "
-                f"PCM I={got['i']:.2f} TP={got['tp']:.2f}"
-            )
+        if acfg.loudnorm_enabled and got is not None:
+            dev = acfg.target_lufs - got["i"]
+            peak_limited = got["tp"] >= acfg.true_peak_db - PEAK_LIMITED_MARGIN_DB
+            if dev > LIMITER_MIN_DEV_LU and peak_limited:
+                push = min(dev, LIMITER_MAX_PUSH_DB)
+                log.debug(f"[audio] {mp3.name} 峰值受限，limiter 顶推 {push:+.2f} dB")
+                if wav is not None:
+                    wav.unlink(missing_ok=True)
+                wav, norm_type = _render_pcm(
+                    inputs, chain, mp3, acfg,
+                    measured=measured, offset=offset, gain_db=gain_db, limiter_push=push,
+                )
+                got = measure(wav)
 
-        assert wav is not None
+        if wav is None:  # pragma: no cover - 循环必然赋值
+            raise PipelineError(f"无法为 {mp3.name} 渲染 PCM")
+
         tmp_mp3 = _new_tmp(mp3.parent, ".pp", ".mp3")
-
-        def _encode(gain_db: float = 0.0, bitrate: str = OUTPUT_BITRATE) -> None:
-            assert wav is not None and tmp_mp3 is not None
-            cmd = ["ffmpeg", "-y", "-hide_banner", "-nostats", "-i", str(wav),
-                   "-map_metadata", "-1", "-ar", str(OUTPUT_SAMPLE_RATE), "-ac", "1"]
-            if gain_db:
-                cmd += ["-af", f"volume={gain_db:.2f}dB"]
-            cmd += ["-c:a", "libmp3lame", "-b:a", bitrate, str(tmp_mp3)]
-            _run(cmd, step=f"编码 mp3 {mp3.name}（{bitrate}）")
-
         if acfg.loudnorm_enabled:
             # 先按 128k 编码；若响度/峰值仍掉出容差，升到更高码率再试（编码损失小）。
-            # 每次编码都直接来自同一份 PCM，没有代际损失；高码率只在极少数集上触发。
-            final: dict[str, float] = {}
+            # 每次编码都直接来自同一份 PCM，没有代际损失。
+            chosen: tuple[str, dict[str, float]] | None = None
+            final: dict[str, float] | None = None
             for bitrate in OUTPUT_BITRATE_LADDER:
-                _encode(bitrate=bitrate)
+                _encode_mp3(wav, tmp_mp3, bitrate=bitrate)
                 final = measure(tmp_mp3)
                 # mp3 低码率编码会轻微衰减响度和峰值（实测 128k mono 约 0.4~0.5 LU）；
                 # 超出容差就从同一份 PCM 带增益再编码一次，无代际损失。
                 dev = acfg.target_lufs - final["i"]
-                # 峰值只留 0.05 dB 编码抖动余量：验收要求 TP <= -1.5，补增益不能把峰值推过线
-                tp_room = (acfg.true_peak_db - 0.05) - final["tp"]
-                if abs(dev) > ENCODE_TOLERANCE_LU or final["tp"] > acfg.true_peak_db + TP_TOLERANCE_DB:
+                # 补增益不能把峰值推过线：编码抖动留 TP_ENCODE_JITTER_DB 余量
+                tp_room = (acfg.true_peak_db - TP_ENCODE_JITTER_DB) - final["tp"]
+                if abs(dev) > ENCODE_TOLERANCE_LU or final["tp"] > acfg.true_peak_db:
                     gain = dev if dev < 0 else min(dev, tp_room)
-                    if abs(gain) >= 0.05:
-                        log.debug(f"[audio] {mp3.name} 编码后偏差 {dev:+.2f} LU，按 {gain:+.2f} dB 重编码")
-                        _encode(gain, bitrate=bitrate)
+                    if abs(gain) >= MIN_GAIN_DB:
+                        log.debug(
+                            f"[audio] {mp3.name} 编码后偏差 {dev:+.2f} LU，按 {gain:+.2f} dB 重编码"
+                        )
+                        _encode_mp3(wav, tmp_mp3, gain_db=gain, bitrate=bitrate)
                         final = measure(tmp_mp3)
                 in_target = abs(final["i"] - acfg.target_lufs) <= TOLERANCE_LU
-                peak_ok = final["tp"] <= acfg.true_peak_db + TP_TOLERANCE_DB
-                if (in_target and peak_ok) or bitrate == OUTPUT_BITRATE_LADDER[-1]:
+                peak_ok = final["tp"] <= acfg.true_peak_db
+                if in_target and peak_ok:
+                    chosen = (bitrate, final)
                     if bitrate != OUTPUT_BITRATE:
                         log.info(f"[audio] {mp3.name} 用 {bitrate} 编码才满足响度/峰值目标")
                     break
@@ -496,16 +577,24 @@ def postprocess_episode(
                     f"[audio] {mp3.name} {bitrate} 后 I={final['i']:.2f} "
                     f"(目标 {acfg.target_lufs})，升码率重试"
                 )
+            if chosen is None:
+                i_now = final["i"] if final is not None else float("nan")
+                tp_now = final["tp"] if final is not None else float("nan")
+                raise PipelineError(
+                    f"后处理未达标：I={i_now:.1f} LUFS（目标 {acfg.target_lufs}±{TOLERANCE_LU}），"
+                    f"TP={tp_now:.2f} dBTP（上限 {acfg.true_peak_db}）",
+                    hint="素材峰值过密（如连续强冲击音）时无法在不压动态的前提下达标；"
+                    "检查源音频或下调 audio.loudnorm.target_lufs 后重试。",
+                )
+            final = chosen[1]
             plain = measure(tmp_mp3, dual_mono=False)
             log.info(
                 f"[audio] {mp3.name}: I={final['i']:.1f} LUFS / TP={final['tp']:.1f} dBTP "
                 f"(target {acfg.target_lufs}/{acfg.true_peak_db}, dual_mono, "
                 f"{norm_type}；单声道口径 I={plain['i']:.1f})"
             )
-            if abs(final["i"] - acfg.target_lufs) > TOLERANCE_LU:
-                log.warning(f"[audio] {mp3.name} 编码后偏差仍超过 {TOLERANCE_LU} LU，建议试听确认")
-            if final["tp"] > acfg.true_peak_db + TP_TOLERANCE_DB:
-                log.warning(f"[audio] {mp3.name} 编码后真峰值 {final['tp']:.2f} dBTP 高于目标")
+        else:
+            _encode_mp3(wav, tmp_mp3, bitrate=OUTPUT_BITRATE)
 
         os.replace(tmp_mp3, mp3)
         tmp_mp3 = None
@@ -528,6 +617,26 @@ def _new_tmp(dir_: Path, prefix: str, suffix: str) -> Path:
 _EP_DIR_RE = re.compile(r"^ep-[0-9]+$")
 
 
+def audio_post_fingerprint(acfg: AudioConfig) -> dict[str, Any]:
+    """后处理参数的指纹，写进 manifest，用来判断一集是否已经处理过。
+
+    回填把磁盘上的 mp3 当「正文」再处理一遍；没有指纹时，配了 intro/outro 的第二次
+    回填会再拼一层片头（实测 4.02s -> 5.54s -> 7.07s，且不报警）。
+    """
+    return {
+        "version": 1,
+        "loudnorm": {
+            "enabled": acfg.loudnorm_enabled,
+            "target_lufs": acfg.target_lufs,
+            "true_peak_db": acfg.true_peak_db,
+            "lra": acfg.lra,
+        },
+        "intro": str(acfg.intro) if acfg.intro is not None else None,
+        "outro": str(acfg.outro) if acfg.outro is not None else None,
+        "crossfade_sec": acfg.crossfade_sec,
+    }
+
+
 def backfill(
     out_dir: Path,
     cfg: Mapping[str, Any],
@@ -539,6 +648,11 @@ def backfill(
     """回填 output/series/*/ep-*/episode.mp3：原地后处理 + 同步 manifest。
 
     only 里的键形如 ai-chips::ep-04（与 manifest _key 同构）。返回统计。
+
+    幂等：manifest 里已记录同一份 audio_post 指纹的集直接跳过；已拼过不同
+    intro/outro 的集拒绝再处理（会叠层），需要先从 git 还原原始 mp3。
+    部分失败时，已成功的集仍会写回 manifest 并重建 feed（否则磁盘与 manifest
+    不一致），最后才抛错。
     """
     from .feed import build_feed, build_index, load_manifest, save_manifest
 
@@ -555,8 +669,14 @@ def backfill(
         )
 
     wanted = set(only or [])
+    fp = audio_post_fingerprint(acfg)
+    manifest = load_manifest(out_dir)
+    by_key = {e.get("_key"): e for e in manifest.get("episodes", [])}
+
     targets: list[tuple[str, Path]] = []
     skipped: list[str] = []
+    failed: list[tuple[str, str]] = []
+    matched: set[str] = set()
     for series in sorted(p for p in series_dir.iterdir() if p.is_dir()):
         for ep_dir in sorted(p for p in series.iterdir() if p.is_dir()):
             if not _EP_DIR_RE.match(ep_dir.name):
@@ -564,11 +684,31 @@ def backfill(
             key = f"{series.name}::{ep_dir.name}"
             if wanted and key not in wanted:
                 continue
+            matched.add(key)
             mp3 = ep_dir / "episode.mp3"
             if not mp3.is_file():
                 skipped.append(key)
                 continue
+            old_fp = (by_key.get(key) or {}).get("audio_post")
+            if old_fp == fp:
+                skipped.append(key)
+                continue
+            if isinstance(old_fp, Mapping) and (
+                old_fp.get("intro"), old_fp.get("outro")
+            ) != (fp["intro"], fp["outro"]):
+                failed.append((
+                    key,
+                    "该集已拼接过不同的 intro/outro，重复回填会把片头/片尾叠层；"
+                    "请先从 git 还原未处理的原始 mp3 再重跑",
+                ))
+                continue
             targets.append((key, mp3))
+
+    if wanted and not matched:
+        raise PipelineError(
+            "--only 未匹配到任何一集: " + ", ".join(sorted(wanted)),
+            hint="键的格式是 <series-slug>::ep-NN，例如 ai-chips::ep-04。",
+        )
 
     def _work(item: tuple[str, Path]) -> tuple[str, tuple[int, int] | None, str | None]:
         key, mp3 = item
@@ -587,7 +727,6 @@ def backfill(
         results = [_work(t) for t in targets]
 
     done: list[tuple[str, tuple[int, int]]] = []
-    failed: list[tuple[str, str]] = []
     for key, result, err in results:
         if err is not None:
             failed.append((key, err))
@@ -598,17 +737,7 @@ def backfill(
             done.append((key, result))
             log.info(f"[backfill] ✓ {key} → {result[0]}s / {result[1] // 1024}KB")
 
-    if failed:
-        log.error(f"[backfill] 失败 {len(failed)} 集，未更新 manifest（避免半成品入站）")
-        for key, msg in failed:
-            log.error(f"  - {key}: {msg}")
-        raise PipelineError(
-            f"回填失败 {len(failed)} 集",
-            hint="修复后重跑；已成功的集可重复回填（幂等）。",
-        )
-
-    manifest = load_manifest(out_dir)
-    by_key = {e.get("_key"): e for e in manifest.get("episodes", [])}
+    # 先把成功集落盘：磁盘已经改了，manifest/feed 必须跟上，否则站点与成片不一致
     today = date.today().isoformat()
     updated = 0
     for key, (duration, size) in done:
@@ -619,6 +748,7 @@ def backfill(
         entry["duration"] = duration
         entry["size"] = size
         entry["updated"] = today
+        entry["audio_post"] = fp
         updated += 1
     save_manifest(out_dir, manifest)
 
@@ -628,10 +758,18 @@ def backfill(
     log.info(f"[backfill] 完成：回填 {len(done)} / 跳过 {len(skipped)} / manifest 更新 {updated}")
     log.info(f"[backfill] RSS: {feed}")
     log.info(f"[backfill] 站点: {index}")
+
+    if failed:
+        log.error(f"[backfill] 失败 {len(failed)} 集：")
+        for key, msg in failed:
+            log.error(f"  - {key}: {msg}")
+        raise PipelineError(
+            f"回填有 {len(failed)} 集失败（已成功的 {len(done)} 集已写入 manifest 并重建 feed）",
+            hint="修复失败集后重跑；成功集因指纹匹配会自动跳过。",
+        )
     return {
         "done": [k for k, _ in done],
         "skipped": skipped,
-        "failed": [],
         "manifest_updated": updated,
     }
 
@@ -639,6 +777,16 @@ def backfill(
 # ---------------------------------------------------------------------------
 # CLI
 # ---------------------------------------------------------------------------
+def _positive_int(raw: str) -> int:
+    try:
+        value = int(raw)
+    except ValueError as e:
+        raise argparse.ArgumentTypeError(f"需要正整数，收到 {raw!r}") from e
+    if value < 1:
+        raise argparse.ArgumentTypeError(f"需要 ≥1 的整数，收到 {value}")
+    return value
+
+
 def main(argv: list[str] | None = None) -> None:
     ap = argparse.ArgumentParser(description="成片音频后处理：Intro/Outro 拼接 + 响度标准化")
     ap.add_argument("--backfill", action="store_true", help="回填 output/ 下全部存量成片")
@@ -646,12 +794,14 @@ def main(argv: list[str] | None = None) -> None:
     ap.add_argument("--config", default="config.yaml", help="配置文件（默认 config.yaml）")
     ap.add_argument("--only", action="append", default=None, metavar="KEY",
                     help="只回填指定集，可重复，如 --only ai-chips::ep-04")
-    ap.add_argument("--jobs", type=int, default=1, metavar="N",
-                    help="并行 ffmpeg 进程数（默认 1；8.7 小时存量用 6 约 15 分钟）")
+    ap.add_argument("--jobs", type=_positive_int, default=1, metavar="N",
+                    help="并行 ffmpeg 进程数（默认 1；88 集存量用 6 约 15 分钟）")
+    ap.add_argument("--log-level", default="INFO", help="日志级别（默认 INFO）")
+    ap.add_argument("--log-file", default=None, help="同时追加写入日志文件")
     args = ap.parse_args(argv)
 
     from .log import configure
-    configure(level="INFO")
+    configure(level=args.log_level, log_file=args.log_file)
     if not args.backfill:
         ap.print_help()
         return
@@ -659,7 +809,7 @@ def main(argv: list[str] | None = None) -> None:
     cfg = yaml.safe_load(config_path.read_text(encoding="utf-8")) or {}
     try:
         backfill(Path(args.out), cfg, base_dir=config_path.parent.resolve(),
-                 only=args.only, jobs=max(1, args.jobs))
+                 only=args.only, jobs=args.jobs)
     except PipelineError as e:
         log.error(f"\n✗ 回填失败: {e}")
         if e.hint:
