@@ -20,7 +20,8 @@ flowchart LR
     subgraph S3["③ 转 MP3（src.build）"]
         direction LR
         M -->|parse + validate| V["🔍 脚本质量门禁<br/>emoji / 零宽 / 角色标签"]
-        V -->|TTS 合成<br/>qwen3-local（默认）/ edge-tts / minimax / SCNet / Fish| T["🎙 episode.mp3<br/>+ shownotes.md"]
+        V -->|TTS 合成<br/>qwen3-local（默认）/ edge-tts / minimax / SCNet / Fish| A["🎙 原始拼接 mp3<br/>段间 600ms 静音"]
+        A -->|intro/outro + 两遍 loudnorm<br/>src.audio_post| T["🎙 episode.mp3<br/>-16 LUFS / -1.5 dBTP<br/>+ shownotes.md"]
         T -->|register| F["📡 feed.xml + index.html<br/>+ manifest.json"]
     end
 
@@ -43,6 +44,14 @@ flowchart LR
 - **断点续传**：`manifest.json` 记录 `source_hash`，未变即跳过整集；支持 `--only` / `--from` / `--retry-failed` / `--force`。
 - **stage 告警**：`reviewed` / `frozen` 静默；`generated` / `skeleton` 提示先 review 再 build。
 - **产出全部入库**：mp3 + shownotes + manifest 入 git 跟踪，CI 走 `--skip-audio` 不重合成。
+- **音频后处理**（`src/audio_post.py`，在 TTS 返回之后、写 shownotes/manifest 之前）：
+  - 顺序 intro → 正文 → outro（`acrossfade`，`audio.crossfade_sec`，0 = 硬切），再整集两遍 loudnorm。
+  - 目标 **-16 LUFS / -1.5 dBTP**，口径 `dual_mono=true`（单声道在立体声设备上被复制成两路；普通单声道读数约 -19）。
+  - 输出固定 mono / 44.1 kHz，默认 128 kbps；编码后复测，偏差 > 0.5 LU 时从 PCM 带增益再编码（无有损代际）。
+  - 峰值受限内容（TP 已顶到 -1.5 时 loudnorm 只能到 ~-16.4）：先做 ≤1 dB 的 alimiter 顶推，仍不达标再升码率（192k → 256k，只有极少数集触发，日志会写明用了哪档）。
+  - 开关：`audio.loudnorm.enabled: false` 且未配 intro/outro ⇒ 完全跳过后处理，字节与旧行为一致。
+  - 存量回填：`python -m src.audio_post --backfill [--jobs 6] [--only series::ep-01]`，同步 manifest 的 duration/size。
+  - 失败语义：缺 ffmpeg / 输入损坏 ⇒ `PipelineError`（build 计入 `EXIT_PIPELINE_FAIL`），旧 mp3 保留、无临时文件残留。
 
 ## 文件位置
 

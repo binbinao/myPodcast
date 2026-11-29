@@ -65,6 +65,7 @@ python3.13 -m venv .venv
 | `src/prepare.py` | `raw/` → `drafts/` 流水线入口；`--mark-reviewed` / `--freeze` 改 stage；`--force` / `--regenerate-outline` / `--outline-only` 控制系列重生成 |
 | `src/build.py` | `drafts/` → `output/`。**draft 只读**（不再做 LLM 二次改写）。**支持断点续传**：manifest 含 `source_hash`，未变跳过；`--only ep-XX` / `--from ep-XX` / `--retry-failed` / `--force` |
 | `src/tts.py` | TTS backend registry：`@register` 抽象。支持 qwen3-local（本机，默认）/ edge-tts / minimax / qwen-tts（SCNet 云）/ fish-speech |
+| `src/audio_post.py` | **成片后处理**：intro/outro 拼接（`acrossfade`）+ 整集两遍 loudnorm（-16 LUFS / -1.5 dBTP，`dual_mono` 口径）；只编码一次 mp3；`--backfill` 回填存量并同步 manifest |
 | `src/backends/{qwen3_local,edge,minimax,qwen_tts,fishspeech}.py` | TTS 后端实现 |
 | `src/backends/qwen3_local.py` | 本机 Qwen3-TTS 后端（客户端）；服务实现体在 `scripts/qwen3-tts-local/` |
 | `src/prosody.py` | 韵律规划。heuristic（零依赖，按标点） / llm（按情绪打标）；缓解单人播客单调 |
@@ -327,7 +328,7 @@ push 到 main 自动构建并部署到 gh-pages，**走 skip-audio 模式**：�
 .venv/bin/python -m unittest discover -s tests -v
 ```
 
-283 个 case，覆盖命名 / 校验 / voicecaster / split / stage 契约 / 血缘 / 系列大纲与上下文 / output 契约 / 续传判定等模块。零外部依赖。
+301 个 case，覆盖命名 / 校验 / voicecaster / split / stage 契约 / 血缘 / 系列大纲与上下文 / output 契约 / 续传判定 / 音频后处理等模块。零外部依赖。
 
 其中 `test_stages.py::TestBuildReadOnlyContract` 是**机械守卫**：AST 扫描 `build.py`，
 一旦重新 import `llm`、或调用 `llm_complete()` / `heuristic_clean()` 就 fail ——

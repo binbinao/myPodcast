@@ -16,6 +16,7 @@ from typing import Any
 
 import yaml
 
+from .audio_post import postprocess_episode, validate_audio_config
 from .feed import build_feed, build_index, register_episode, write_shownotes
 from .log import logger as log
 from .ingest import parse_script, slugify
@@ -29,6 +30,7 @@ def run_one(
     out_dir: Path,
     cfg: dict[str, Any],
     voice_override: str | None = None,
+    base_dir: Path | None = None,
 ) -> None:
     raw = Path(episode_path).read_text(encoding="utf-8")
 
@@ -167,7 +169,13 @@ def run_one(
             ep_index=ep_index,
         )
         ep_dir = mp3.parent
-        size = mp3.stat().st_size
+        # 后处理：intro/outro 拼接 + 响度标准化（src/audio_post.py）。
+        # 返回 None = 未启用且无 intro/outro ⇒ 完全跳过后处理，与原行为字节一致。
+        post = postprocess_episode(mp3, cfg, base_dir=base_dir)
+        if post is not None:
+            duration, size = post
+        else:
+            size = mp3.stat().st_size
         log.info(f"      → {mp3}  ({duration // 60}分{duration % 60}秒, {size // 1024}KB)")
 
     log.info("[4/5] 写 shownotes")
@@ -225,6 +233,12 @@ def run(
 ) -> None:
     cfg = yaml.safe_load(Path(config_path).read_text(encoding="utf-8"))
     out_dir = Path(out_dir)
+    base_dir = Path(config_path).resolve().parent
+
+    # fail fast：intro/outro 路径缺失、ffmpeg 不可用要在开跑前报错，
+    # 而不是跑完 TTS 才在最后一集炸掉（那会留下半批产物）。
+    if not SKIP_AUDIO:
+        validate_audio_config(cfg, base_dir=base_dir)
 
     if target.is_dir():
         # 递归收集 drafts 下所有 ep-XX.md（命名重构后：drafts/<series>/ep-XX.md 嵌套结构）
@@ -283,7 +297,7 @@ def run(
 
         log.info(f"===== [{i}/{n_total}] {s.name} =====")
         try:
-            result = run_one(s, out_dir, cfg, voice_override=voice_override)
+            result = run_one(s, out_dir, cfg, voice_override=voice_override, base_dir=base_dir)
             if result == "skipped":
                 skipped.append(s.name)
             else:
