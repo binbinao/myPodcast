@@ -11,7 +11,7 @@
       "created": "2026-11-22",
       "updated": "2026-11-29",
       "duration": 391,
-      "size": 6267759,
+      "size": 9401617,
       "url": "series/ai-ability-debate/ep-06/episode.mp3",
       "series": "AI 时代，人更该练哪种能力：一场辩论和它的裁决",
       "episode": 6,
@@ -19,7 +19,32 @@
       "format": "duo",
       "chapter": "第六章 裁判拍板（下）：结论、认输条件、适用边界",
       "voice": "host=Uncle_Fu / guest=Serena",
-      "source_hash": "275c0a15eff651ec"
+      "source_hash": "275c0a15eff651ec",
+      "audio_post": {
+        "version": 3,
+        "loudnorm": {
+          "enabled": true,
+          "target_lufs": -16.0,
+          "true_peak_db": -1.5,
+          "lra": 11.0
+        },
+        "intro": null,
+        "outro": null,
+        "crossfade_sec": 0.5,
+        "level_normalize": {
+          "window_sec": 1.0,
+          "hop_sec": 0.1,
+          "max_gain_db": 8.0,
+          "smooth_sec": 0.35
+        },
+        "level_algorithm": {
+          "active_range_db": 30.0,
+          "min_active_ratio": 0.1,
+          "min_active_frames": 3,
+          "min_gain_db": 0.1,
+          "min_source_windows": 1.5
+        }
+      }
     },
     {
       "_key": "ai-ability-debate::ep-05",
@@ -40,7 +65,32 @@
       "format": "duo",
       "chapter": "第五章 裁判拍板（上）：两把刀切开含糊概念",
       "voice": "host=Uncle_Fu / guest=Serena",
-      "source_hash": "275c0a15eff651ec"
+      "source_hash": "275c0a15eff651ec",
+      "audio_post": {
+        "version": 3,
+        "loudnorm": {
+          "enabled": true,
+          "target_lufs": -16.0,
+          "true_peak_db": -1.5,
+          "lra": 11.0
+        },
+        "intro": null,
+        "outro": null,
+        "crossfade_sec": 0.5,
+        "level_normalize": {
+          "window_sec": 1.0,
+          "hop_sec": 0.1,
+          "max_gain_db": 8.0,
+          "smooth_sec": 0.35
+        },
+        "level_algorithm": {
+          "active_range_db": 30.0,
+          "min_active_ratio": 0.1,
+          "min_active_frames": 3,
+          "min_gain_db": 0.1,
+          "min_source_windows": 1.5
+        }
+      }
     },
     {
       "_key": "ai-ability-debate::ep-04",
@@ -61,7 +111,32 @@
       "format": "duo",
       "chapter": "第四章 交锋：三记重拳",
       "voice": "host=Uncle_Fu / guest=Serena",
-      "source_hash": "275c0a15eff651ec"
+      "source_hash": "275c0a15eff651ec",
+      "audio_post": {
+        "version": 3,
+        "loudnorm": {
+          "enabled": true,
+          "target_lufs": -16.0,
+          "true_peak_db": -1.5,
+          "lra": 11.0
+        },
+        "intro": null,
+        "outro": null,
+        "crossfade_sec": 0.5,
+        "level_normalize": {
+          "window_sec": 1.0,
+          "hop_sec": 0.1,
+          "max_gain_db": 8.0,
+          "smooth_sec": 0.35
+        },
+        "level_algorithm": {
+          "active_range_db": 30.0,
+          "min_active_ratio": 0.1,
+          "min_active_frames": 3,
+          "min_gain_db": 0.1,
+          "min_source_windows": 1.5
+        }
+      }
     },
     {
       "_key": "ai-ability-debate::ep-03",
@@ -82,7 +157,32 @@
       "format": "duo",
       "chapter": "第三章 蓝方：能不能验证，才是一切",
       "voice": "host=Uncle_Fu / guest=Serena",
-      "source_hash": "275c0a15eff651ec"
+      "source_hash": "275c0a15eff651ec",
+      "audio_post": {
+        "version": 3,
+        "loudnorm": {
+          "enabled": true,
+          "target_lufs": -16.0,
+          "true_peak_db": -1.5,
+          "lra": 11.0
+        },
+        "intro": null,
+        "outro": null,
+        "crossfade_sec": 0.5,
+        "level_normalize": {
+          "window_sec": 1.0,
+          "hop_sec": 0.1,
+          "max_gain_db": 8.0,
+          "smooth_sec": 0.35
+        },
+        "level_algorithm": {
+          "active_range_db": 30.0,
+          "min_active_ratio": 0.1,
+          "min_active_frames": 3,
+          "min_gain_db": 0.1,
+          "min_source_windows": 1.5
+        }
+      }
     },
     {
       "_key": "ai-ability-debate::ep-02",
@@ -103,7 +203,32 @@
       "format": "duo",
       "chapter": "第二章 红方：AI 包干执行时，谁掌握“算不算对”，谁就是瓶颈",
       "voice": "host=Uncle_Fu / guest=Serena",
-      "source_hash": "275c0a15eff651ec"
+      "source_hash": "275c0a15eff651ec",
+      "audio_post": {
+        "version": 3,
+        "loudnorm": {
+          "enabled": true,
+          "target_lufs": -16.0,
+          "true_peak_db": -1.5,
+          "lra": 11.0
+        },
+        "intro": null,
+        "outro": null,
+        "crossfade_sec": 0.5,
+        "level_normalize": {
+          "window_sec": 1.0,
+          "hop_sec": 0.1,
+          "max_gain_db": 8.0,
+          "smooth_sec": 0.35
+        },
+        "level_algorithm": {
+          "active_range_db": 30.0,
+          "min_active_ratio": 0.1,
+          "min_active_frames": 3,
+          "min_gain_db": 0.1,
+          "min_source_windows": 1.5
+        }
+      }
     },
     {
       "_key": "ai-ability-debate::ep-01",
@@ -124,7 +249,32 @@
       "format": "duo",
       "chapter": "第一章 先把问题问对：什么叫“更重要”",
       "voice": "host=Uncle_Fu / guest=Serena",
-      "source_hash": "275c0a15eff651ec"
+      "source_hash": "275c0a15eff651ec",
+      "audio_post": {
+        "version": 3,
+        "loudnorm": {
+          "enabled": true,
+          "target_lufs": -16.0,
+          "true_peak_db": -1.5,
+          "lra": 11.0
+        },
+        "intro": null,
+        "outro": null,
+        "crossfade_sec": 0.5,
+        "level_normalize": {
+          "window_sec": 1.0,
+          "hop_sec": 0.1,
+          "max_gain_db": 8.0,
+          "smooth_sec": 0.35
+        },
+        "level_algorithm": {
+          "active_range_db": 30.0,
+          "min_active_ratio": 0.1,
+          "min_active_frames": 3,
+          "min_gain_db": 0.1,
+          "min_source_windows": 1.5
+        }
+      }
     },
     {
       "_key": "agentic-engineering-wechat-final::ep-01",
@@ -145,7 +295,32 @@
       "format": "duo",
       "chapter": "第2部分",
       "voice": "host=Uncle_Fu / guest=Serena",
-      "source_hash": "94f54621fba757fd"
+      "source_hash": "94f54621fba757fd",
+      "audio_post": {
+        "version": 3,
+        "loudnorm": {
+          "enabled": true,
+          "target_lufs": -16.0,
+          "true_peak_db": -1.5,
+          "lra": 11.0
+        },
+        "intro": null,
+        "outro": null,
+        "crossfade_sec": 0.5,
+        "level_normalize": {
+          "window_sec": 1.0,
+          "hop_sec": 0.1,
+          "max_gain_db": 8.0,
+          "smooth_sec": 0.35
+        },
+        "level_algorithm": {
+          "active_range_db": 30.0,
+          "min_active_ratio": 0.1,
+          "min_active_frames": 3,
+          "min_gain_db": 0.1,
+          "min_source_windows": 1.5
+        }
+      }
     },
     {
       "_key": "data-analytics-10-lesson-introduction::ep-01",
@@ -166,7 +341,32 @@
       "format": "solo",
       "chapter": "第2部分",
       "voice": "male-qn-jingying",
-      "source_hash": "b211283e1dcd1450"
+      "source_hash": "b211283e1dcd1450",
+      "audio_post": {
+        "version": 3,
+        "loudnorm": {
+          "enabled": true,
+          "target_lufs": -16.0,
+          "true_peak_db": -1.5,
+          "lra": 11.0
+        },
+        "intro": null,
+        "outro": null,
+        "crossfade_sec": 0.5,
+        "level_normalize": {
+          "window_sec": 1.0,
+          "hop_sec": 0.1,
+          "max_gain_db": 8.0,
+          "smooth_sec": 0.35
+        },
+        "level_algorithm": {
+          "active_range_db": 30.0,
+          "min_active_ratio": 0.1,
+          "min_active_frames": 3,
+          "min_gain_db": 0.1,
+          "min_source_windows": 1.5
+        }
+      }
     },
     {
       "_key": "why-engineers-should-podcast::ep-01",
@@ -187,7 +387,32 @@
       "format": "duo",
       "chapter": "",
       "voice": "",
-      "source_hash": null
+      "source_hash": null,
+      "audio_post": {
+        "version": 3,
+        "loudnorm": {
+          "enabled": true,
+          "target_lufs": -16.0,
+          "true_peak_db": -1.5,
+          "lra": 11.0
+        },
+        "intro": null,
+        "outro": null,
+        "crossfade_sec": 0.5,
+        "level_normalize": {
+          "window_sec": 1.0,
+          "hop_sec": 0.1,
+          "max_gain_db": 8.0,
+          "smooth_sec": 0.35
+        },
+        "level_algorithm": {
+          "active_range_db": 30.0,
+          "min_active_ratio": 0.1,
+          "min_active_frames": 3,
+          "min_gain_db": 0.1,
+          "min_source_windows": 1.5
+        }
+      }
     },
     {
       "_key": "gapminder2007::ep-01",
@@ -208,7 +433,32 @@
       "format": "solo",
       "chapter": "2007 全球发展快照：一张图里的三个发现",
       "voice": "host=audiobook_male_1",
-      "source_hash": "99a587998266b101"
+      "source_hash": "99a587998266b101",
+      "audio_post": {
+        "version": 3,
+        "loudnorm": {
+          "enabled": true,
+          "target_lufs": -16.0,
+          "true_peak_db": -1.5,
+          "lra": 11.0
+        },
+        "intro": null,
+        "outro": null,
+        "crossfade_sec": 0.5,
+        "level_normalize": {
+          "window_sec": 1.0,
+          "hop_sec": 0.1,
+          "max_gain_db": 8.0,
+          "smooth_sec": 0.35
+        },
+        "level_algorithm": {
+          "active_range_db": 30.0,
+          "min_active_ratio": 0.1,
+          "min_active_frames": 3,
+          "min_gain_db": 0.1,
+          "min_source_windows": 1.5
+        }
+      }
     },
     {
       "_key": "codebuddy-auto-ee::ep-09",
@@ -229,7 +479,32 @@
       "format": "duo",
       "chapter": "第 9 集 · 总结与展望",
       "voice": "host=audiobook_male_1 / guest=audiobook_female_1",
-      "source_hash": "63cd770a4b72f924"
+      "source_hash": "63cd770a4b72f924",
+      "audio_post": {
+        "version": 3,
+        "loudnorm": {
+          "enabled": true,
+          "target_lufs": -16.0,
+          "true_peak_db": -1.5,
+          "lra": 11.0
+        },
+        "intro": null,
+        "outro": null,
+        "crossfade_sec": 0.5,
+        "level_normalize": {
+          "window_sec": 1.0,
+          "hop_sec": 0.1,
+          "max_gain_db": 8.0,
+          "smooth_sec": 0.35
+        },
+        "level_algorithm": {
+          "active_range_db": 30.0,
+          "min_active_ratio": 0.1,
+          "min_active_frames": 3,
+          "min_gain_db": 0.1,
+          "min_source_windows": 1.5
+        }
+      }
     },
     {
       "_key": "codebuddy-auto-ee::ep-08",
@@ -250,7 +525,32 @@
       "format": "duo",
       "chapter": "第 8 集 · 脚手架工程建议：CodeBuddy 的深度定制方向",
       "voice": "host=audiobook_male_1 / guest=audiobook_female_1",
-      "source_hash": "63cd770a4b72f924"
+      "source_hash": "63cd770a4b72f924",
+      "audio_post": {
+        "version": 3,
+        "loudnorm": {
+          "enabled": true,
+          "target_lufs": -16.0,
+          "true_peak_db": -1.5,
+          "lra": 11.0
+        },
+        "intro": null,
+        "outro": null,
+        "crossfade_sec": 0.5,
+        "level_normalize": {
+          "window_sec": 1.0,
+          "hop_sec": 0.1,
+          "max_gain_db": 8.0,
+          "smooth_sec": 0.35
+        },
+        "level_algorithm": {
+          "active_range_db": 30.0,
+          "min_active_ratio": 0.1,
+          "min_active_frames": 3,
+          "min_gain_db": 0.1,
+          "min_source_windows": 1.5
+        }
+      }
     },
     {
       "_key": "codebuddy-auto-ee::ep-07",
@@ -271,7 +571,32 @@
       "format": "duo",
       "chapter": "第 7 集 · MISRA C 编码规范：静态分析与合规性保障",
       "voice": "host=audiobook_male_1 / guest=audiobook_female_1",
-      "source_hash": "63cd770a4b72f924"
+      "source_hash": "63cd770a4b72f924",
+      "audio_post": {
+        "version": 3,
+        "loudnorm": {
+          "enabled": true,
+          "target_lufs": -16.0,
+          "true_peak_db": -1.5,
+          "lra": 11.0
+        },
+        "intro": null,
+        "outro": null,
+        "crossfade_sec": 0.5,
+        "level_normalize": {
+          "window_sec": 1.0,
+          "hop_sec": 0.1,
+          "max_gain_db": 8.0,
+          "smooth_sec": 0.35
+        },
+        "level_algorithm": {
+          "active_range_db": 30.0,
+          "min_active_ratio": 0.1,
+          "min_active_frames": 3,
+          "min_gain_db": 0.1,
+          "min_source_windows": 1.5
+        }
+      }
     },
     {
       "_key": "codebuddy-auto-ee::ep-06",
@@ -292,7 +617,32 @@
       "format": "duo",
       "chapter": "第 6 集 · IATF 16949 质量管理：融入 APQP 流程",
       "voice": "host=audiobook_male_1 / guest=audiobook_female_1",
-      "source_hash": "63cd770a4b72f924"
+      "source_hash": "63cd770a4b72f924",
+      "audio_post": {
+        "version": 3,
+        "loudnorm": {
+          "enabled": true,
+          "target_lufs": -16.0,
+          "true_peak_db": -1.5,
+          "lra": 11.0
+        },
+        "intro": null,
+        "outro": null,
+        "crossfade_sec": 0.5,
+        "level_normalize": {
+          "window_sec": 1.0,
+          "hop_sec": 0.1,
+          "max_gain_db": 8.0,
+          "smooth_sec": 0.35
+        },
+        "level_algorithm": {
+          "active_range_db": 30.0,
+          "min_active_ratio": 0.1,
+          "min_active_frames": 3,
+          "min_gain_db": 0.1,
+          "min_source_windows": 1.5
+        }
+      }
     },
     {
       "_key": "codebuddy-auto-ee::ep-05",
@@ -305,7 +655,7 @@
       "created": "2026-08-20",
       "updated": "2026-11-29",
       "duration": 446,
-      "size": 7146310,
+      "size": 10719443,
       "url": "series/codebuddy-auto-ee/ep-05/episode.mp3",
       "series": "汽车 E&E 工程的 AI 助手化：CodeBuddy 脚手架工程全景",
       "episode": 5,
@@ -313,7 +663,32 @@
       "format": "duo",
       "chapter": "第 5 集 · SOTIF 预期功能安全：超越传统功能安全的视角",
       "voice": "host=audiobook_male_1 / guest=audiobook_female_1",
-      "source_hash": "63cd770a4b72f924"
+      "source_hash": "63cd770a4b72f924",
+      "audio_post": {
+        "version": 3,
+        "loudnorm": {
+          "enabled": true,
+          "target_lufs": -16.0,
+          "true_peak_db": -1.5,
+          "lra": 11.0
+        },
+        "intro": null,
+        "outro": null,
+        "crossfade_sec": 0.5,
+        "level_normalize": {
+          "window_sec": 1.0,
+          "hop_sec": 0.1,
+          "max_gain_db": 8.0,
+          "smooth_sec": 0.35
+        },
+        "level_algorithm": {
+          "active_range_db": 30.0,
+          "min_active_ratio": 0.1,
+          "min_active_frames": 3,
+          "min_gain_db": 0.1,
+          "min_source_windows": 1.5
+        }
+      }
     },
     {
       "_key": "codebuddy-auto-ee::ep-04",
@@ -334,7 +709,32 @@
       "format": "duo",
       "chapter": "第 4 集 · AUTOSAR 架构：标准化开发范式与 AI 助手的融合",
       "voice": "host=audiobook_male_1 / guest=audiobook_female_1",
-      "source_hash": "63cd770a4b72f924"
+      "source_hash": "63cd770a4b72f924",
+      "audio_post": {
+        "version": 3,
+        "loudnorm": {
+          "enabled": true,
+          "target_lufs": -16.0,
+          "true_peak_db": -1.5,
+          "lra": 11.0
+        },
+        "intro": null,
+        "outro": null,
+        "crossfade_sec": 0.5,
+        "level_normalize": {
+          "window_sec": 1.0,
+          "hop_sec": 0.1,
+          "max_gain_db": 8.0,
+          "smooth_sec": 0.35
+        },
+        "level_algorithm": {
+          "active_range_db": 30.0,
+          "min_active_ratio": 0.1,
+          "min_active_frames": 3,
+          "min_gain_db": 0.1,
+          "min_source_windows": 1.5
+        }
+      }
     },
     {
       "_key": "codebuddy-auto-ee::ep-03",
@@ -355,7 +755,32 @@
       "format": "duo",
       "chapter": "第 3 集 · ISO 26262 功能安全：CodeBuddy 的支持方案与脚手架建议",
       "voice": "host=audiobook_male_1 / guest=audiobook_female_1",
-      "source_hash": "63cd770a4b72f924"
+      "source_hash": "63cd770a4b72f924",
+      "audio_post": {
+        "version": 3,
+        "loudnorm": {
+          "enabled": true,
+          "target_lufs": -16.0,
+          "true_peak_db": -1.5,
+          "lra": 11.0
+        },
+        "intro": null,
+        "outro": null,
+        "crossfade_sec": 0.5,
+        "level_normalize": {
+          "window_sec": 1.0,
+          "hop_sec": 0.1,
+          "max_gain_db": 8.0,
+          "smooth_sec": 0.35
+        },
+        "level_algorithm": {
+          "active_range_db": 30.0,
+          "min_active_ratio": 0.1,
+          "min_active_frames": 3,
+          "min_gain_db": 0.1,
+          "min_source_windows": 1.5
+        }
+      }
     },
     {
       "_key": "codebuddy-auto-ee::ep-02",
@@ -376,7 +801,32 @@
       "format": "duo",
       "chapter": "第 2 集 · 汽车 E&E 开发的核心挑战：标准驱动的工程实践",
       "voice": "host=audiobook_male_1 / guest=audiobook_female_1",
-      "source_hash": "63cd770a4b72f924"
+      "source_hash": "63cd770a4b72f924",
+      "audio_post": {
+        "version": 3,
+        "loudnorm": {
+          "enabled": true,
+          "target_lufs": -16.0,
+          "true_peak_db": -1.5,
+          "lra": 11.0
+        },
+        "intro": null,
+        "outro": null,
+        "crossfade_sec": 0.5,
+        "level_normalize": {
+          "window_sec": 1.0,
+          "hop_sec": 0.1,
+          "max_gain_db": 8.0,
+          "smooth_sec": 0.35
+        },
+        "level_algorithm": {
+          "active_range_db": 30.0,
+          "min_active_ratio": 0.1,
+          "min_active_frames": 3,
+          "min_gain_db": 0.1,
+          "min_source_windows": 1.5
+        }
+      }
     },
     {
       "_key": "codebuddy-auto-ee::ep-01",
@@ -397,7 +847,32 @@
       "format": "duo",
       "chapter": "第 1 集 · 引言：汽车软件革命与 AI 助手的机遇",
       "voice": "host=audiobook_male_1 / guest=audiobook_female_1",
-      "source_hash": "63cd770a4b72f924"
+      "source_hash": "63cd770a4b72f924",
+      "audio_post": {
+        "version": 3,
+        "loudnorm": {
+          "enabled": true,
+          "target_lufs": -16.0,
+          "true_peak_db": -1.5,
+          "lra": 11.0
+        },
+        "intro": null,
+        "outro": null,
+        "crossfade_sec": 0.5,
+        "level_normalize": {
+          "window_sec": 1.0,
+          "hop_sec": 0.1,
+          "max_gain_db": 8.0,
+          "smooth_sec": 0.35
+        },
+        "level_algorithm": {
+          "active_range_db": 30.0,
+          "min_active_ratio": 0.1,
+          "min_active_frames": 3,
+          "min_gain_db": 0.1,
+          "min_source_windows": 1.5
+        }
+      }
     },
     {
       "_key": "nasa-se-handbook::ep-09",
@@ -418,7 +893,32 @@
       "format": "duo",
       "chapter": "第 9 集 · 附录群速查：A 到 Q 里最有用的几个模板",
       "voice": "host=audiobook_male_1 / guest=audiobook_female_1",
-      "source_hash": "934f93b343f9fb7f"
+      "source_hash": "934f93b343f9fb7f",
+      "audio_post": {
+        "version": 3,
+        "loudnorm": {
+          "enabled": true,
+          "target_lufs": -16.0,
+          "true_peak_db": -1.5,
+          "lra": 11.0
+        },
+        "intro": null,
+        "outro": null,
+        "crossfade_sec": 0.5,
+        "level_normalize": {
+          "window_sec": 1.0,
+          "hop_sec": 0.1,
+          "max_gain_db": 8.0,
+          "smooth_sec": 0.35
+        },
+        "level_algorithm": {
+          "active_range_db": 30.0,
+          "min_active_ratio": 0.1,
+          "min_active_frames": 3,
+          "min_gain_db": 0.1,
+          "min_source_windows": 1.5
+        }
+      }
     },
     {
       "_key": "nasa-se-handbook::ep-08",
@@ -439,7 +939,32 @@
       "format": "duo",
       "chapter": "第 8 集 · 相关专题：合同 / 一体化设计 / 人因 / 环境 / 公制",
       "voice": "host=audiobook_male_1 / guest=audiobook_female_1",
-      "source_hash": "934f93b343f9fb7f"
+      "source_hash": "934f93b343f9fb7f",
+      "audio_post": {
+        "version": 3,
+        "loudnorm": {
+          "enabled": true,
+          "target_lufs": -16.0,
+          "true_peak_db": -1.5,
+          "lra": 11.0
+        },
+        "intro": null,
+        "outro": null,
+        "crossfade_sec": 0.5,
+        "level_normalize": {
+          "window_sec": 1.0,
+          "hop_sec": 0.1,
+          "max_gain_db": 8.0,
+          "smooth_sec": 0.35
+        },
+        "level_algorithm": {
+          "active_range_db": 30.0,
+          "min_active_ratio": 0.1,
+          "min_active_frames": 3,
+          "min_gain_db": 0.1,
+          "min_source_windows": 1.5
+        }
+      }
     },
     {
       "_key": "nasa-se-handbook::ep-07",
@@ -460,7 +985,32 @@
       "format": "duo",
       "chapter": "第 6 集 · 技术管理下：技术风险 / 技术状态管理 / 技术数据管理 / 技术评估 / 决策分析（下）",
       "voice": "host=audiobook_male_1 / guest=audiobook_female_1",
-      "source_hash": "934f93b343f9fb7f"
+      "source_hash": "934f93b343f9fb7f",
+      "audio_post": {
+        "version": 3,
+        "loudnorm": {
+          "enabled": true,
+          "target_lufs": -16.0,
+          "true_peak_db": -1.5,
+          "lra": 11.0
+        },
+        "intro": null,
+        "outro": null,
+        "crossfade_sec": 0.5,
+        "level_normalize": {
+          "window_sec": 1.0,
+          "hop_sec": 0.1,
+          "max_gain_db": 8.0,
+          "smooth_sec": 0.35
+        },
+        "level_algorithm": {
+          "active_range_db": 30.0,
+          "min_active_ratio": 0.1,
+          "min_active_frames": 3,
+          "min_gain_db": 0.1,
+          "min_source_windows": 1.5
+        }
+      }
     },
     {
       "_key": "nasa-se-handbook::ep-06",
@@ -481,7 +1031,32 @@
       "format": "duo",
       "chapter": "第 6 集 · 技术管理上：技术规划 / 需求管理 / 接口管理 / 风险（上）",
       "voice": "host=audiobook_male_1 / guest=audiobook_female_1",
-      "source_hash": "934f93b343f9fb7f"
+      "source_hash": "934f93b343f9fb7f",
+      "audio_post": {
+        "version": 3,
+        "loudnorm": {
+          "enabled": true,
+          "target_lufs": -16.0,
+          "true_peak_db": -1.5,
+          "lra": 11.0
+        },
+        "intro": null,
+        "outro": null,
+        "crossfade_sec": 0.5,
+        "level_normalize": {
+          "window_sec": 1.0,
+          "hop_sec": 0.1,
+          "max_gain_db": 8.0,
+          "smooth_sec": 0.35
+        },
+        "level_algorithm": {
+          "active_range_db": 30.0,
+          "min_active_ratio": 0.1,
+          "min_active_frames": 3,
+          "min_gain_db": 0.1,
+          "min_source_windows": 1.5
+        }
+      }
     },
     {
       "_key": "nasa-se-handbook::ep-05",
@@ -502,7 +1077,32 @@
       "format": "duo",
       "chapter": "第 5 集 · 产品实现：从制造、集成到验证、确认、交付",
       "voice": "host=audiobook_male_1 / guest=audiobook_female_1",
-      "source_hash": "934f93b343f9fb7f"
+      "source_hash": "934f93b343f9fb7f",
+      "audio_post": {
+        "version": 3,
+        "loudnorm": {
+          "enabled": true,
+          "target_lufs": -16.0,
+          "true_peak_db": -1.5,
+          "lra": 11.0
+        },
+        "intro": null,
+        "outro": null,
+        "crossfade_sec": 0.5,
+        "level_normalize": {
+          "window_sec": 1.0,
+          "hop_sec": 0.1,
+          "max_gain_db": 8.0,
+          "smooth_sec": 0.35
+        },
+        "level_algorithm": {
+          "active_range_db": 30.0,
+          "min_active_ratio": 0.1,
+          "min_active_frames": 3,
+          "min_gain_db": 0.1,
+          "min_source_windows": 1.5
+        }
+      }
     },
     {
       "_key": "nasa-se-handbook::ep-04",
@@ -523,7 +1123,32 @@
       "format": "duo",
       "chapter": "第 4 集 · 系统设计：从利益相关者期望到一份能落地的方案",
       "voice": "host=audiobook_male_1 / guest=audiobook_female_1",
-      "source_hash": "934f93b343f9fb7f"
+      "source_hash": "934f93b343f9fb7f",
+      "audio_post": {
+        "version": 3,
+        "loudnorm": {
+          "enabled": true,
+          "target_lufs": -16.0,
+          "true_peak_db": -1.5,
+          "lra": 11.0
+        },
+        "intro": null,
+        "outro": null,
+        "crossfade_sec": 0.5,
+        "level_normalize": {
+          "window_sec": 1.0,
+          "hop_sec": 0.1,
+          "max_gain_db": 8.0,
+          "smooth_sec": 0.35
+        },
+        "level_algorithm": {
+          "active_range_db": 30.0,
+          "min_active_ratio": 0.1,
+          "min_active_frames": 3,
+          "min_gain_db": 0.1,
+          "min_source_windows": 1.5
+        }
+      }
     },
     {
       "_key": "nasa-se-handbook::ep-03",
@@ -544,7 +1169,32 @@
       "format": "duo",
       "chapter": "第 3 集 · NASA 工程/项目寿命周期：从立项到退役的七个阶段",
       "voice": "host=audiobook_male_1 / guest=audiobook_female_1",
-      "source_hash": "934f93b343f9fb7f"
+      "source_hash": "934f93b343f9fb7f",
+      "audio_post": {
+        "version": 3,
+        "loudnorm": {
+          "enabled": true,
+          "target_lufs": -16.0,
+          "true_peak_db": -1.5,
+          "lra": 11.0
+        },
+        "intro": null,
+        "outro": null,
+        "crossfade_sec": 0.5,
+        "level_normalize": {
+          "window_sec": 1.0,
+          "hop_sec": 0.1,
+          "max_gain_db": 8.0,
+          "smooth_sec": 0.35
+        },
+        "level_algorithm": {
+          "active_range_db": 30.0,
+          "min_active_ratio": 0.1,
+          "min_active_frames": 3,
+          "min_gain_db": 0.1,
+          "min_source_windows": 1.5
+        }
+      }
     },
     {
       "_key": "nasa-se-handbook::ep-02",
@@ -565,7 +1215,32 @@
       "format": "duo",
       "chapter": "第 2 集 · 系统工程基础：17 个流程是怎么串起来的",
       "voice": "host=audiobook_male_1 / guest=audiobook_female_1",
-      "source_hash": "934f93b343f9fb7f"
+      "source_hash": "934f93b343f9fb7f",
+      "audio_post": {
+        "version": 3,
+        "loudnorm": {
+          "enabled": true,
+          "target_lufs": -16.0,
+          "true_peak_db": -1.5,
+          "lra": 11.0
+        },
+        "intro": null,
+        "outro": null,
+        "crossfade_sec": 0.5,
+        "level_normalize": {
+          "window_sec": 1.0,
+          "hop_sec": 0.1,
+          "max_gain_db": 8.0,
+          "smooth_sec": 0.35
+        },
+        "level_algorithm": {
+          "active_range_db": 30.0,
+          "min_active_ratio": 0.1,
+          "min_active_frames": 3,
+          "min_gain_db": 0.1,
+          "min_source_windows": 1.5
+        }
+      }
     },
     {
       "_key": "nasa-se-handbook::ep-01",
@@ -586,7 +1261,32 @@
       "format": "duo",
       "chapter": "第 1 集 · 引言：为什么 NASA 要写一本手册",
       "voice": "host=audiobook_male_1 / guest=audiobook_female_1",
-      "source_hash": "934f93b343f9fb7f"
+      "source_hash": "934f93b343f9fb7f",
+      "audio_post": {
+        "version": 3,
+        "loudnorm": {
+          "enabled": true,
+          "target_lufs": -16.0,
+          "true_peak_db": -1.5,
+          "lra": 11.0
+        },
+        "intro": null,
+        "outro": null,
+        "crossfade_sec": 0.5,
+        "level_normalize": {
+          "window_sec": 1.0,
+          "hop_sec": 0.1,
+          "max_gain_db": 8.0,
+          "smooth_sec": 0.35
+        },
+        "level_algorithm": {
+          "active_range_db": 30.0,
+          "min_active_ratio": 0.1,
+          "min_active_frames": 3,
+          "min_gain_db": 0.1,
+          "min_source_windows": 1.5
+        }
+      }
     },
     {
       "_key": "ai-chips::ep-10",
@@ -607,7 +1307,32 @@
       "format": "duo",
       "chapter": "第11部分",
       "voice": "host=male-qn-jingying / guest=female-yujie",
-      "source_hash": "1b61337c7b51eed9"
+      "source_hash": "1b61337c7b51eed9",
+      "audio_post": {
+        "version": 3,
+        "loudnorm": {
+          "enabled": true,
+          "target_lufs": -16.0,
+          "true_peak_db": -1.5,
+          "lra": 11.0
+        },
+        "intro": null,
+        "outro": null,
+        "crossfade_sec": 0.5,
+        "level_normalize": {
+          "window_sec": 1.0,
+          "hop_sec": 0.1,
+          "max_gain_db": 8.0,
+          "smooth_sec": 0.35
+        },
+        "level_algorithm": {
+          "active_range_db": 30.0,
+          "min_active_ratio": 0.1,
+          "min_active_frames": 3,
+          "min_gain_db": 0.1,
+          "min_source_windows": 1.5
+        }
+      }
     },
     {
       "_key": "ai-chips::ep-09",
@@ -620,7 +1345,7 @@
       "created": "2026-08-14",
       "updated": "2026-11-29",
       "duration": 531,
-      "size": 8511364,
+      "size": 12767025,
       "url": "series/ai-chips/ep-09/episode.mp3",
       "series": "AI芯片全景深度报告：GPU、TPU、NPU及其他AI专用芯片分类解析",
       "episode": 9,
@@ -628,7 +1353,32 @@
       "format": "duo",
       "chapter": "第10部分",
       "voice": "host=male-qn-jingying / guest=female-yujie",
-      "source_hash": "1b61337c7b51eed9"
+      "source_hash": "1b61337c7b51eed9",
+      "audio_post": {
+        "version": 3,
+        "loudnorm": {
+          "enabled": true,
+          "target_lufs": -16.0,
+          "true_peak_db": -1.5,
+          "lra": 11.0
+        },
+        "intro": null,
+        "outro": null,
+        "crossfade_sec": 0.5,
+        "level_normalize": {
+          "window_sec": 1.0,
+          "hop_sec": 0.1,
+          "max_gain_db": 8.0,
+          "smooth_sec": 0.35
+        },
+        "level_algorithm": {
+          "active_range_db": 30.0,
+          "min_active_ratio": 0.1,
+          "min_active_frames": 3,
+          "min_gain_db": 0.1,
+          "min_source_windows": 1.5
+        }
+      }
     },
     {
       "_key": "ai-chips::ep-08",
@@ -649,7 +1399,32 @@
       "format": "duo",
       "chapter": "第9部分",
       "voice": "host=male-qn-jingying / guest=female-yujie",
-      "source_hash": "1b61337c7b51eed9"
+      "source_hash": "1b61337c7b51eed9",
+      "audio_post": {
+        "version": 3,
+        "loudnorm": {
+          "enabled": true,
+          "target_lufs": -16.0,
+          "true_peak_db": -1.5,
+          "lra": 11.0
+        },
+        "intro": null,
+        "outro": null,
+        "crossfade_sec": 0.5,
+        "level_normalize": {
+          "window_sec": 1.0,
+          "hop_sec": 0.1,
+          "max_gain_db": 8.0,
+          "smooth_sec": 0.35
+        },
+        "level_algorithm": {
+          "active_range_db": 30.0,
+          "min_active_ratio": 0.1,
+          "min_active_frames": 3,
+          "min_gain_db": 0.1,
+          "min_source_windows": 1.5
+        }
+      }
     },
     {
       "_key": "ai-chips::ep-07",
@@ -670,7 +1445,32 @@
       "format": "duo",
       "chapter": "第8部分",
       "voice": "host=male-qn-jingying / guest=female-yujie",
-      "source_hash": "1b61337c7b51eed9"
+      "source_hash": "1b61337c7b51eed9",
+      "audio_post": {
+        "version": 3,
+        "loudnorm": {
+          "enabled": true,
+          "target_lufs": -16.0,
+          "true_peak_db": -1.5,
+          "lra": 11.0
+        },
+        "intro": null,
+        "outro": null,
+        "crossfade_sec": 0.5,
+        "level_normalize": {
+          "window_sec": 1.0,
+          "hop_sec": 0.1,
+          "max_gain_db": 8.0,
+          "smooth_sec": 0.35
+        },
+        "level_algorithm": {
+          "active_range_db": 30.0,
+          "min_active_ratio": 0.1,
+          "min_active_frames": 3,
+          "min_gain_db": 0.1,
+          "min_source_windows": 1.5
+        }
+      }
     },
     {
       "_key": "ai-chips::ep-06",
@@ -691,7 +1491,32 @@
       "format": "duo",
       "chapter": "第7部分",
       "voice": "host=male-qn-jingying / guest=female-yujie",
-      "source_hash": "1b61337c7b51eed9"
+      "source_hash": "1b61337c7b51eed9",
+      "audio_post": {
+        "version": 3,
+        "loudnorm": {
+          "enabled": true,
+          "target_lufs": -16.0,
+          "true_peak_db": -1.5,
+          "lra": 11.0
+        },
+        "intro": null,
+        "outro": null,
+        "crossfade_sec": 0.5,
+        "level_normalize": {
+          "window_sec": 1.0,
+          "hop_sec": 0.1,
+          "max_gain_db": 8.0,
+          "smooth_sec": 0.35
+        },
+        "level_algorithm": {
+          "active_range_db": 30.0,
+          "min_active_ratio": 0.1,
+          "min_active_frames": 3,
+          "min_gain_db": 0.1,
+          "min_source_windows": 1.5
+        }
+      }
     },
     {
       "_key": "ai-chips::ep-05",
@@ -712,7 +1537,32 @@
       "format": "duo",
       "chapter": "第6部分",
       "voice": "host=male-qn-jingying / guest=female-yujie",
-      "source_hash": "1b61337c7b51eed9"
+      "source_hash": "1b61337c7b51eed9",
+      "audio_post": {
+        "version": 3,
+        "loudnorm": {
+          "enabled": true,
+          "target_lufs": -16.0,
+          "true_peak_db": -1.5,
+          "lra": 11.0
+        },
+        "intro": null,
+        "outro": null,
+        "crossfade_sec": 0.5,
+        "level_normalize": {
+          "window_sec": 1.0,
+          "hop_sec": 0.1,
+          "max_gain_db": 8.0,
+          "smooth_sec": 0.35
+        },
+        "level_algorithm": {
+          "active_range_db": 30.0,
+          "min_active_ratio": 0.1,
+          "min_active_frames": 3,
+          "min_gain_db": 0.1,
+          "min_source_windows": 1.5
+        }
+      }
     },
     {
       "_key": "ai-chips::ep-04",
@@ -733,7 +1583,32 @@
       "format": "duo",
       "chapter": "第5部分",
       "voice": "host=male-qn-jingying / guest=female-yujie",
-      "source_hash": "1b61337c7b51eed9"
+      "source_hash": "1b61337c7b51eed9",
+      "audio_post": {
+        "version": 3,
+        "loudnorm": {
+          "enabled": true,
+          "target_lufs": -16.0,
+          "true_peak_db": -1.5,
+          "lra": 11.0
+        },
+        "intro": null,
+        "outro": null,
+        "crossfade_sec": 0.5,
+        "level_normalize": {
+          "window_sec": 1.0,
+          "hop_sec": 0.1,
+          "max_gain_db": 8.0,
+          "smooth_sec": 0.35
+        },
+        "level_algorithm": {
+          "active_range_db": 30.0,
+          "min_active_ratio": 0.1,
+          "min_active_frames": 3,
+          "min_gain_db": 0.1,
+          "min_source_windows": 1.5
+        }
+      }
     },
     {
       "_key": "ai-chips::ep-03",
@@ -754,7 +1629,32 @@
       "format": "duo",
       "chapter": "第4部分",
       "voice": "host=male-qn-jingying / guest=female-yujie",
-      "source_hash": "1b61337c7b51eed9"
+      "source_hash": "1b61337c7b51eed9",
+      "audio_post": {
+        "version": 3,
+        "loudnorm": {
+          "enabled": true,
+          "target_lufs": -16.0,
+          "true_peak_db": -1.5,
+          "lra": 11.0
+        },
+        "intro": null,
+        "outro": null,
+        "crossfade_sec": 0.5,
+        "level_normalize": {
+          "window_sec": 1.0,
+          "hop_sec": 0.1,
+          "max_gain_db": 8.0,
+          "smooth_sec": 0.35
+        },
+        "level_algorithm": {
+          "active_range_db": 30.0,
+          "min_active_ratio": 0.1,
+          "min_active_frames": 3,
+          "min_gain_db": 0.1,
+          "min_source_windows": 1.5
+        }
+      }
     },
     {
       "_key": "ai-chips::ep-02",
@@ -775,7 +1675,32 @@
       "format": "duo",
       "chapter": "第3部分",
       "voice": "host=male-qn-jingying / guest=female-yujie",
-      "source_hash": "1b61337c7b51eed9"
+      "source_hash": "1b61337c7b51eed9",
+      "audio_post": {
+        "version": 3,
+        "loudnorm": {
+          "enabled": true,
+          "target_lufs": -16.0,
+          "true_peak_db": -1.5,
+          "lra": 11.0
+        },
+        "intro": null,
+        "outro": null,
+        "crossfade_sec": 0.5,
+        "level_normalize": {
+          "window_sec": 1.0,
+          "hop_sec": 0.1,
+          "max_gain_db": 8.0,
+          "smooth_sec": 0.35
+        },
+        "level_algorithm": {
+          "active_range_db": 30.0,
+          "min_active_ratio": 0.1,
+          "min_active_frames": 3,
+          "min_gain_db": 0.1,
+          "min_source_windows": 1.5
+        }
+      }
     },
     {
       "_key": "ai-chips::ep-01",
@@ -796,7 +1721,32 @@
       "format": "duo",
       "chapter": "第2部分",
       "voice": "host=male-qn-jingying / guest=female-yujie",
-      "source_hash": "1b61337c7b51eed9"
+      "source_hash": "1b61337c7b51eed9",
+      "audio_post": {
+        "version": 3,
+        "loudnorm": {
+          "enabled": true,
+          "target_lufs": -16.0,
+          "true_peak_db": -1.5,
+          "lra": 11.0
+        },
+        "intro": null,
+        "outro": null,
+        "crossfade_sec": 0.5,
+        "level_normalize": {
+          "window_sec": 1.0,
+          "hop_sec": 0.1,
+          "max_gain_db": 8.0,
+          "smooth_sec": 0.35
+        },
+        "level_algorithm": {
+          "active_range_db": 30.0,
+          "min_active_ratio": 0.1,
+          "min_active_frames": 3,
+          "min_gain_db": 0.1,
+          "min_source_windows": 1.5
+        }
+      }
     },
     {
       "_key": "ai-development-history::ep-12",
@@ -817,7 +1767,32 @@
       "format": "duo",
       "chapter": "十二、结语",
       "voice": "host=audiobook_male_1 / guest=female-chengshu",
-      "source_hash": "cf3dd12cfc7f7085"
+      "source_hash": "cf3dd12cfc7f7085",
+      "audio_post": {
+        "version": 3,
+        "loudnorm": {
+          "enabled": true,
+          "target_lufs": -16.0,
+          "true_peak_db": -1.5,
+          "lra": 11.0
+        },
+        "intro": null,
+        "outro": null,
+        "crossfade_sec": 0.5,
+        "level_normalize": {
+          "window_sec": 1.0,
+          "hop_sec": 0.1,
+          "max_gain_db": 8.0,
+          "smooth_sec": 0.35
+        },
+        "level_algorithm": {
+          "active_range_db": 30.0,
+          "min_active_ratio": 0.1,
+          "min_active_frames": 3,
+          "min_gain_db": 0.1,
+          "min_source_windows": 1.5
+        }
+      }
     },
     {
       "_key": "ai-development-history::ep-11",
@@ -838,7 +1813,32 @@
       "format": "duo",
       "chapter": "十一、未来展望：通用人工智能之路",
       "voice": "host=audiobook_male_1 / guest=female-chengshu",
-      "source_hash": "cf3dd12cfc7f7085"
+      "source_hash": "cf3dd12cfc7f7085",
+      "audio_post": {
+        "version": 3,
+        "loudnorm": {
+          "enabled": true,
+          "target_lufs": -16.0,
+          "true_peak_db": -1.5,
+          "lra": 11.0
+        },
+        "intro": null,
+        "outro": null,
+        "crossfade_sec": 0.5,
+        "level_normalize": {
+          "window_sec": 1.0,
+          "hop_sec": 0.1,
+          "max_gain_db": 8.0,
+          "smooth_sec": 0.35
+        },
+        "level_algorithm": {
+          "active_range_db": 30.0,
+          "min_active_ratio": 0.1,
+          "min_active_frames": 3,
+          "min_gain_db": 0.1,
+          "min_source_windows": 1.5
+        }
+      }
     },
     {
       "_key": "ai-development-history::ep-10",
@@ -859,7 +1859,32 @@
       "format": "duo",
       "chapter": "十、AI基础设施与工程化演进",
       "voice": "host=audiobook_male_1 / guest=female-chengshu",
-      "source_hash": "cf3dd12cfc7f7085"
+      "source_hash": "cf3dd12cfc7f7085",
+      "audio_post": {
+        "version": 3,
+        "loudnorm": {
+          "enabled": true,
+          "target_lufs": -16.0,
+          "true_peak_db": -1.5,
+          "lra": 11.0
+        },
+        "intro": null,
+        "outro": null,
+        "crossfade_sec": 0.5,
+        "level_normalize": {
+          "window_sec": 1.0,
+          "hop_sec": 0.1,
+          "max_gain_db": 8.0,
+          "smooth_sec": 0.35
+        },
+        "level_algorithm": {
+          "active_range_db": 30.0,
+          "min_active_ratio": 0.1,
+          "min_active_frames": 3,
+          "min_gain_db": 0.1,
+          "min_source_windows": 1.5
+        }
+      }
     },
     {
       "_key": "ai-development-history::ep-09",
@@ -880,7 +1905,32 @@
       "format": "duo",
       "chapter": "九、Agent、推理与具身智能：迈向AGI（2024-2026）",
       "voice": "host=audiobook_male_1 / guest=female-chengshu",
-      "source_hash": "cf3dd12cfc7f7085"
+      "source_hash": "cf3dd12cfc7f7085",
+      "audio_post": {
+        "version": 3,
+        "loudnorm": {
+          "enabled": true,
+          "target_lufs": -16.0,
+          "true_peak_db": -1.5,
+          "lra": 11.0
+        },
+        "intro": null,
+        "outro": null,
+        "crossfade_sec": 0.5,
+        "level_normalize": {
+          "window_sec": 1.0,
+          "hop_sec": 0.1,
+          "max_gain_db": 8.0,
+          "smooth_sec": 0.35
+        },
+        "level_algorithm": {
+          "active_range_db": 30.0,
+          "min_active_ratio": 0.1,
+          "min_active_frames": 3,
+          "min_gain_db": 0.1,
+          "min_source_windows": 1.5
+        }
+      }
     },
     {
       "_key": "ai-development-history::ep-08",
@@ -901,7 +1951,32 @@
       "format": "duo",
       "chapter": "八、多模态与开源生态的爆发（2023-2024）",
       "voice": "host=audiobook_male_1 / guest=female-chengshu",
-      "source_hash": "cf3dd12cfc7f7085"
+      "source_hash": "cf3dd12cfc7f7085",
+      "audio_post": {
+        "version": 3,
+        "loudnorm": {
+          "enabled": true,
+          "target_lufs": -16.0,
+          "true_peak_db": -1.5,
+          "lra": 11.0
+        },
+        "intro": null,
+        "outro": null,
+        "crossfade_sec": 0.5,
+        "level_normalize": {
+          "window_sec": 1.0,
+          "hop_sec": 0.1,
+          "max_gain_db": 8.0,
+          "smooth_sec": 0.35
+        },
+        "level_algorithm": {
+          "active_range_db": 30.0,
+          "min_active_ratio": 0.1,
+          "min_active_frames": 3,
+          "min_gain_db": 0.1,
+          "min_source_windows": 1.5
+        }
+      }
     },
     {
       "_key": "ai-development-history::ep-07",
@@ -922,7 +1997,32 @@
       "format": "duo",
       "chapter": "七、ChatGPT与大模型的\"iPhone时刻\"（2022-2023）",
       "voice": "host=audiobook_male_1 / guest=female-chengshu",
-      "source_hash": "cf3dd12cfc7f7085"
+      "source_hash": "cf3dd12cfc7f7085",
+      "audio_post": {
+        "version": 3,
+        "loudnorm": {
+          "enabled": true,
+          "target_lufs": -16.0,
+          "true_peak_db": -1.5,
+          "lra": 11.0
+        },
+        "intro": null,
+        "outro": null,
+        "crossfade_sec": 0.5,
+        "level_normalize": {
+          "window_sec": 1.0,
+          "hop_sec": 0.1,
+          "max_gain_db": 8.0,
+          "smooth_sec": 0.35
+        },
+        "level_algorithm": {
+          "active_range_db": 30.0,
+          "min_active_ratio": 0.1,
+          "min_active_frames": 3,
+          "min_gain_db": 0.1,
+          "min_source_windows": 1.5
+        }
+      }
     },
     {
       "_key": "ai-development-history::ep-06",
@@ -943,7 +2043,32 @@
       "format": "duo",
       "chapter": "六、预训练大模型的崛起（2018-2022）",
       "voice": "host=audiobook_male_1 / guest=female-chengshu",
-      "source_hash": "cf3dd12cfc7f7085"
+      "source_hash": "cf3dd12cfc7f7085",
+      "audio_post": {
+        "version": 3,
+        "loudnorm": {
+          "enabled": true,
+          "target_lufs": -16.0,
+          "true_peak_db": -1.5,
+          "lra": 11.0
+        },
+        "intro": null,
+        "outro": null,
+        "crossfade_sec": 0.5,
+        "level_normalize": {
+          "window_sec": 1.0,
+          "hop_sec": 0.1,
+          "max_gain_db": 8.0,
+          "smooth_sec": 0.35
+        },
+        "level_algorithm": {
+          "active_range_db": 30.0,
+          "min_active_ratio": 0.1,
+          "min_active_frames": 3,
+          "min_gain_db": 0.1,
+          "min_source_windows": 1.5
+        }
+      }
     },
     {
       "_key": "ai-development-history::ep-05",
@@ -956,7 +2081,7 @@
       "created": "2026-08-03",
       "updated": "2026-11-29",
       "duration": 692,
-      "size": 11076798,
+      "size": 16615175,
       "url": "series/ai-development-history/ep-05/episode.mp3",
       "series": "从深度学习到大模型：人工智能的十四年（2012-2026）",
       "episode": 5,
@@ -964,7 +2089,32 @@
       "format": "duo",
       "chapter": "五、Transformer：改变一切的架构（2017-2019）",
       "voice": "host=audiobook_male_1 / guest=female-chengshu",
-      "source_hash": "cf3dd12cfc7f7085"
+      "source_hash": "cf3dd12cfc7f7085",
+      "audio_post": {
+        "version": 3,
+        "loudnorm": {
+          "enabled": true,
+          "target_lufs": -16.0,
+          "true_peak_db": -1.5,
+          "lra": 11.0
+        },
+        "intro": null,
+        "outro": null,
+        "crossfade_sec": 0.5,
+        "level_normalize": {
+          "window_sec": 1.0,
+          "hop_sec": 0.1,
+          "max_gain_db": 8.0,
+          "smooth_sec": 0.35
+        },
+        "level_algorithm": {
+          "active_range_db": 30.0,
+          "min_active_ratio": 0.1,
+          "min_active_frames": 3,
+          "min_gain_db": 0.1,
+          "min_source_windows": 1.5
+        }
+      }
     },
     {
       "_key": "ai-development-history::ep-04",
@@ -985,7 +2135,32 @@
       "format": "duo",
       "chapter": "四、深度学习的全面开花（2014-2017）",
       "voice": "host=audiobook_male_1 / guest=female-chengshu",
-      "source_hash": "cf3dd12cfc7f7085"
+      "source_hash": "cf3dd12cfc7f7085",
+      "audio_post": {
+        "version": 3,
+        "loudnorm": {
+          "enabled": true,
+          "target_lufs": -16.0,
+          "true_peak_db": -1.5,
+          "lra": 11.0
+        },
+        "intro": null,
+        "outro": null,
+        "crossfade_sec": 0.5,
+        "level_normalize": {
+          "window_sec": 1.0,
+          "hop_sec": 0.1,
+          "max_gain_db": 8.0,
+          "smooth_sec": 0.35
+        },
+        "level_algorithm": {
+          "active_range_db": 30.0,
+          "min_active_ratio": 0.1,
+          "min_active_frames": 3,
+          "min_gain_db": 0.1,
+          "min_source_windows": 1.5
+        }
+      }
     },
     {
       "_key": "ai-development-history::ep-03",
@@ -1006,7 +2181,32 @@
       "format": "duo",
       "chapter": "三、深度学习的\"ImageNet时刻\"（2012-2014）",
       "voice": "host=audiobook_male_1 / guest=female-chengshu",
-      "source_hash": "cf3dd12cfc7f7085"
+      "source_hash": "cf3dd12cfc7f7085",
+      "audio_post": {
+        "version": 3,
+        "loudnorm": {
+          "enabled": true,
+          "target_lufs": -16.0,
+          "true_peak_db": -1.5,
+          "lra": 11.0
+        },
+        "intro": null,
+        "outro": null,
+        "crossfade_sec": 0.5,
+        "level_normalize": {
+          "window_sec": 1.0,
+          "hop_sec": 0.1,
+          "max_gain_db": 8.0,
+          "smooth_sec": 0.35
+        },
+        "level_algorithm": {
+          "active_range_db": 30.0,
+          "min_active_ratio": 0.1,
+          "min_active_frames": 3,
+          "min_gain_db": 0.1,
+          "min_source_windows": 1.5
+        }
+      }
     },
     {
       "_key": "ai-development-history::ep-02",
@@ -1027,7 +2227,32 @@
       "format": "duo",
       "chapter": "二、前传：深度学习之前的AI",
       "voice": "host=audiobook_male_1 / guest=female-chengshu",
-      "source_hash": "cf3dd12cfc7f7085"
+      "source_hash": "cf3dd12cfc7f7085",
+      "audio_post": {
+        "version": 3,
+        "loudnorm": {
+          "enabled": true,
+          "target_lufs": -16.0,
+          "true_peak_db": -1.5,
+          "lra": 11.0
+        },
+        "intro": null,
+        "outro": null,
+        "crossfade_sec": 0.5,
+        "level_normalize": {
+          "window_sec": 1.0,
+          "hop_sec": 0.1,
+          "max_gain_db": 8.0,
+          "smooth_sec": 0.35
+        },
+        "level_algorithm": {
+          "active_range_db": 30.0,
+          "min_active_ratio": 0.1,
+          "min_active_frames": 3,
+          "min_gain_db": 0.1,
+          "min_source_windows": 1.5
+        }
+      }
     },
     {
       "_key": "ai-development-history::ep-01",
@@ -1040,7 +2265,7 @@
       "created": "2026-08-03",
       "updated": "2026-11-29",
       "duration": 206,
-      "size": 3307355,
+      "size": 4961010,
       "url": "series/ai-development-history/ep-01/episode.mp3",
       "series": "从深度学习到大模型：人工智能的十四年（2012-2026）",
       "episode": 1,
@@ -1048,7 +2273,32 @@
       "format": "duo",
       "chapter": "一、引言：为什么今天需要回顾AI的发展",
       "voice": "host=audiobook_male_1 / guest=female-chengshu",
-      "source_hash": "cf3dd12cfc7f7085"
+      "source_hash": "cf3dd12cfc7f7085",
+      "audio_post": {
+        "version": 3,
+        "loudnorm": {
+          "enabled": true,
+          "target_lufs": -16.0,
+          "true_peak_db": -1.5,
+          "lra": 11.0
+        },
+        "intro": null,
+        "outro": null,
+        "crossfade_sec": 0.5,
+        "level_normalize": {
+          "window_sec": 1.0,
+          "hop_sec": 0.1,
+          "max_gain_db": 8.0,
+          "smooth_sec": 0.35
+        },
+        "level_algorithm": {
+          "active_range_db": 30.0,
+          "min_active_ratio": 0.1,
+          "min_active_frames": 3,
+          "min_gain_db": 0.1,
+          "min_source_windows": 1.5
+        }
+      }
     },
     {
       "_key": "cross-border-ecommerce::ep-13",
@@ -1069,7 +2319,32 @@
       "format": "duo",
       "chapter": "结语：你离跨境电商只差一个“开始”",
       "voice": "host=male-qn-jingying / guest=female-yujie",
-      "source_hash": "270cc3fa4261f0b0"
+      "source_hash": "270cc3fa4261f0b0",
+      "audio_post": {
+        "version": 3,
+        "loudnorm": {
+          "enabled": true,
+          "target_lufs": -16.0,
+          "true_peak_db": -1.5,
+          "lra": 11.0
+        },
+        "intro": null,
+        "outro": null,
+        "crossfade_sec": 0.5,
+        "level_normalize": {
+          "window_sec": 1.0,
+          "hop_sec": 0.1,
+          "max_gain_db": 8.0,
+          "smooth_sec": 0.35
+        },
+        "level_algorithm": {
+          "active_range_db": 30.0,
+          "min_active_ratio": 0.1,
+          "min_active_frames": 3,
+          "min_gain_db": 0.1,
+          "min_source_windows": 1.5
+        }
+      }
     },
     {
       "_key": "cross-border-ecommerce::ep-12",
@@ -1090,7 +2365,32 @@
       "format": "duo",
       "chapter": "常见坑与避雷指南：别人交过的学费，你可以省下",
       "voice": "host=male-qn-jingying / guest=female-yujie",
-      "source_hash": "270cc3fa4261f0b0"
+      "source_hash": "270cc3fa4261f0b0",
+      "audio_post": {
+        "version": 3,
+        "loudnorm": {
+          "enabled": true,
+          "target_lufs": -16.0,
+          "true_peak_db": -1.5,
+          "lra": 11.0
+        },
+        "intro": null,
+        "outro": null,
+        "crossfade_sec": 0.5,
+        "level_normalize": {
+          "window_sec": 1.0,
+          "hop_sec": 0.1,
+          "max_gain_db": 8.0,
+          "smooth_sec": 0.35
+        },
+        "level_algorithm": {
+          "active_range_db": 30.0,
+          "min_active_ratio": 0.1,
+          "min_active_frames": 3,
+          "min_gain_db": 0.1,
+          "min_source_windows": 1.5
+        }
+      }
     },
     {
       "_key": "cross-border-ecommerce::ep-11",
@@ -1111,7 +2411,32 @@
       "format": "duo",
       "chapter": "从零到一实操路线图：分阶段启动指南",
       "voice": "host=male-qn-jingying / guest=female-yujie",
-      "source_hash": "270cc3fa4261f0b0"
+      "source_hash": "270cc3fa4261f0b0",
+      "audio_post": {
+        "version": 3,
+        "loudnorm": {
+          "enabled": true,
+          "target_lufs": -16.0,
+          "true_peak_db": -1.5,
+          "lra": 11.0
+        },
+        "intro": null,
+        "outro": null,
+        "crossfade_sec": 0.5,
+        "level_normalize": {
+          "window_sec": 1.0,
+          "hop_sec": 0.1,
+          "max_gain_db": 8.0,
+          "smooth_sec": 0.35
+        },
+        "level_algorithm": {
+          "active_range_db": 30.0,
+          "min_active_ratio": 0.1,
+          "min_active_frames": 3,
+          "min_gain_db": 0.1,
+          "min_source_windows": 1.5
+        }
+      }
     },
     {
       "_key": "cross-border-ecommerce::ep-10",
@@ -1132,7 +2457,32 @@
       "format": "duo",
       "chapter": "落地系统五：收款与财务合规——钱怎么收回来",
       "voice": "host=male-qn-jingying / guest=female-yujie",
-      "source_hash": "270cc3fa4261f0b0"
+      "source_hash": "270cc3fa4261f0b0",
+      "audio_post": {
+        "version": 3,
+        "loudnorm": {
+          "enabled": true,
+          "target_lufs": -16.0,
+          "true_peak_db": -1.5,
+          "lra": 11.0
+        },
+        "intro": null,
+        "outro": null,
+        "crossfade_sec": 0.5,
+        "level_normalize": {
+          "window_sec": 1.0,
+          "hop_sec": 0.1,
+          "max_gain_db": 8.0,
+          "smooth_sec": 0.35
+        },
+        "level_algorithm": {
+          "active_range_db": 30.0,
+          "min_active_ratio": 0.1,
+          "min_active_frames": 3,
+          "min_gain_db": 0.1,
+          "min_source_windows": 1.5
+        }
+      }
     },
     {
       "_key": "cross-border-ecommerce::ep-09",
@@ -1153,7 +2503,32 @@
       "format": "duo",
       "chapter": "落地系统四：订单履约与物流——把货送到买家手中",
       "voice": "host=male-qn-jingying / guest=female-yujie",
-      "source_hash": "270cc3fa4261f0b0"
+      "source_hash": "270cc3fa4261f0b0",
+      "audio_post": {
+        "version": 3,
+        "loudnorm": {
+          "enabled": true,
+          "target_lufs": -16.0,
+          "true_peak_db": -1.5,
+          "lra": 11.0
+        },
+        "intro": null,
+        "outro": null,
+        "crossfade_sec": 0.5,
+        "level_normalize": {
+          "window_sec": 1.0,
+          "hop_sec": 0.1,
+          "max_gain_db": 8.0,
+          "smooth_sec": 0.35
+        },
+        "level_algorithm": {
+          "active_range_db": 30.0,
+          "min_active_ratio": 0.1,
+          "min_active_frames": 3,
+          "min_gain_db": 0.1,
+          "min_source_windows": 1.5
+        }
+      }
     },
     {
       "_key": "cross-border-ecommerce::ep-08",
@@ -1174,7 +2549,32 @@
       "format": "duo",
       "chapter": "落地系统三：营销引流——怎么让人来买",
       "voice": "host=male-qn-jingying / guest=female-yujie",
-      "source_hash": "270cc3fa4261f0b0"
+      "source_hash": "270cc3fa4261f0b0",
+      "audio_post": {
+        "version": 3,
+        "loudnorm": {
+          "enabled": true,
+          "target_lufs": -16.0,
+          "true_peak_db": -1.5,
+          "lra": 11.0
+        },
+        "intro": null,
+        "outro": null,
+        "crossfade_sec": 0.5,
+        "level_normalize": {
+          "window_sec": 1.0,
+          "hop_sec": 0.1,
+          "max_gain_db": 8.0,
+          "smooth_sec": 0.35
+        },
+        "level_algorithm": {
+          "active_range_db": 30.0,
+          "min_active_ratio": 0.1,
+          "min_active_frames": 3,
+          "min_gain_db": 0.1,
+          "min_source_windows": 1.5
+        }
+      }
     },
     {
       "_key": "cross-border-ecommerce::ep-07",
@@ -1195,7 +2595,32 @@
       "format": "duo",
       "chapter": "落地系统二：建站与开店——把门面搭起来",
       "voice": "host=male-qn-jingying / guest=female-yujie",
-      "source_hash": "270cc3fa4261f0b0"
+      "source_hash": "270cc3fa4261f0b0",
+      "audio_post": {
+        "version": 3,
+        "loudnorm": {
+          "enabled": true,
+          "target_lufs": -16.0,
+          "true_peak_db": -1.5,
+          "lra": 11.0
+        },
+        "intro": null,
+        "outro": null,
+        "crossfade_sec": 0.5,
+        "level_normalize": {
+          "window_sec": 1.0,
+          "hop_sec": 0.1,
+          "max_gain_db": 8.0,
+          "smooth_sec": 0.35
+        },
+        "level_algorithm": {
+          "active_range_db": 30.0,
+          "min_active_ratio": 0.1,
+          "min_active_frames": 3,
+          "min_gain_db": 0.1,
+          "min_source_windows": 1.5
+        }
+      }
     },
     {
       "_key": "cross-border-ecommerce::ep-06",
@@ -1216,7 +2641,32 @@
       "format": "duo",
       "chapter": "落地系统一：选品与供应链——卖什么，从哪进",
       "voice": "host=male-qn-jingying / guest=female-yujie",
-      "source_hash": "270cc3fa4261f0b0"
+      "source_hash": "270cc3fa4261f0b0",
+      "audio_post": {
+        "version": 3,
+        "loudnorm": {
+          "enabled": true,
+          "target_lufs": -16.0,
+          "true_peak_db": -1.5,
+          "lra": 11.0
+        },
+        "intro": null,
+        "outro": null,
+        "crossfade_sec": 0.5,
+        "level_normalize": {
+          "window_sec": 1.0,
+          "hop_sec": 0.1,
+          "max_gain_db": 8.0,
+          "smooth_sec": 0.35
+        },
+        "level_algorithm": {
+          "active_range_db": 30.0,
+          "min_active_ratio": 0.1,
+          "min_active_frames": 3,
+          "min_gain_db": 0.1,
+          "min_source_windows": 1.5
+        }
+      }
     },
     {
       "_key": "cross-border-ecommerce::ep-05",
@@ -1237,7 +2687,32 @@
       "format": "duo",
       "chapter": "两大模式对比：社交电商 vs Dropshipping，你选哪个？",
       "voice": "host=male-qn-jingying / guest=female-yujie",
-      "source_hash": "270cc3fa4261f0b0"
+      "source_hash": "270cc3fa4261f0b0",
+      "audio_post": {
+        "version": 3,
+        "loudnorm": {
+          "enabled": true,
+          "target_lufs": -16.0,
+          "true_peak_db": -1.5,
+          "lra": 11.0
+        },
+        "intro": null,
+        "outro": null,
+        "crossfade_sec": 0.5,
+        "level_normalize": {
+          "window_sec": 1.0,
+          "hop_sec": 0.1,
+          "max_gain_db": 8.0,
+          "smooth_sec": 0.35
+        },
+        "level_algorithm": {
+          "active_range_db": 30.0,
+          "min_active_ratio": 0.1,
+          "min_active_frames": 3,
+          "min_gain_db": 0.1,
+          "min_source_windows": 1.5
+        }
+      }
     },
     {
       "_key": "cross-border-ecommerce::ep-04",
@@ -1258,7 +2733,32 @@
       "format": "duo",
       "chapter": "模式二：Dropshipping无货源代发——连货都不用碰",
       "voice": "host=male-qn-jingying / guest=female-yujie",
-      "source_hash": "270cc3fa4261f0b0"
+      "source_hash": "270cc3fa4261f0b0",
+      "audio_post": {
+        "version": 3,
+        "loudnorm": {
+          "enabled": true,
+          "target_lufs": -16.0,
+          "true_peak_db": -1.5,
+          "lra": 11.0
+        },
+        "intro": null,
+        "outro": null,
+        "crossfade_sec": 0.5,
+        "level_normalize": {
+          "window_sec": 1.0,
+          "hop_sec": 0.1,
+          "max_gain_db": 8.0,
+          "smooth_sec": 0.35
+        },
+        "level_algorithm": {
+          "active_range_db": 30.0,
+          "min_active_ratio": 0.1,
+          "min_active_frames": 3,
+          "min_gain_db": 0.1,
+          "min_source_windows": 1.5
+        }
+      }
     },
     {
       "_key": "cross-border-ecommerce::ep-03",
@@ -1279,7 +2779,32 @@
       "format": "duo",
       "chapter": "模式一：社交电商/直播带货——用内容撬动流量",
       "voice": "host=male-qn-jingying / guest=female-yujie",
-      "source_hash": "270cc3fa4261f0b0"
+      "source_hash": "270cc3fa4261f0b0",
+      "audio_post": {
+        "version": 3,
+        "loudnorm": {
+          "enabled": true,
+          "target_lufs": -16.0,
+          "true_peak_db": -1.5,
+          "lra": 11.0
+        },
+        "intro": null,
+        "outro": null,
+        "crossfade_sec": 0.5,
+        "level_normalize": {
+          "window_sec": 1.0,
+          "hop_sec": 0.1,
+          "max_gain_db": 8.0,
+          "smooth_sec": 0.35
+        },
+        "level_algorithm": {
+          "active_range_db": 30.0,
+          "min_active_ratio": 0.1,
+          "min_active_frames": 3,
+          "min_gain_db": 0.1,
+          "min_source_windows": 1.5
+        }
+      }
     },
     {
       "_key": "cross-border-ecommerce::ep-02",
@@ -1300,7 +2825,32 @@
       "format": "duo",
       "chapter": "行业全景：2026年跨境电商市场格局与个体机会",
       "voice": "host=male-qn-jingying / guest=female-yujie",
-      "source_hash": "270cc3fa4261f0b0"
+      "source_hash": "270cc3fa4261f0b0",
+      "audio_post": {
+        "version": 3,
+        "loudnorm": {
+          "enabled": true,
+          "target_lufs": -16.0,
+          "true_peak_db": -1.5,
+          "lra": 11.0
+        },
+        "intro": null,
+        "outro": null,
+        "crossfade_sec": 0.5,
+        "level_normalize": {
+          "window_sec": 1.0,
+          "hop_sec": 0.1,
+          "max_gain_db": 8.0,
+          "smooth_sec": 0.35
+        },
+        "level_algorithm": {
+          "active_range_db": 30.0,
+          "min_active_ratio": 0.1,
+          "min_active_frames": 3,
+          "min_gain_db": 0.1,
+          "min_source_windows": 1.5
+        }
+      }
     },
     {
       "_key": "cross-border-ecommerce::ep-01",
@@ -1321,7 +2871,32 @@
       "format": "duo",
       "chapter": "引言",
       "voice": "host=male-qn-jingying / guest=female-yujie",
-      "source_hash": "270cc3fa4261f0b0"
+      "source_hash": "270cc3fa4261f0b0",
+      "audio_post": {
+        "version": 3,
+        "loudnorm": {
+          "enabled": true,
+          "target_lufs": -16.0,
+          "true_peak_db": -1.5,
+          "lra": 11.0
+        },
+        "intro": null,
+        "outro": null,
+        "crossfade_sec": 0.5,
+        "level_normalize": {
+          "window_sec": 1.0,
+          "hop_sec": 0.1,
+          "max_gain_db": 8.0,
+          "smooth_sec": 0.35
+        },
+        "level_algorithm": {
+          "active_range_db": 30.0,
+          "min_active_ratio": 0.1,
+          "min_active_frames": 3,
+          "min_gain_db": 0.1,
+          "min_source_windows": 1.5
+        }
+      }
     },
     {
       "_key": "knowledge-management::ep-03",
@@ -1342,7 +2917,32 @@
       "format": "duo",
       "chapter": "第三章 用播客让知识二次复利",
       "voice": "",
-      "source_hash": "38db36ec885f190d"
+      "source_hash": "38db36ec885f190d",
+      "audio_post": {
+        "version": 3,
+        "loudnorm": {
+          "enabled": true,
+          "target_lufs": -16.0,
+          "true_peak_db": -1.5,
+          "lra": 11.0
+        },
+        "intro": null,
+        "outro": null,
+        "crossfade_sec": 0.5,
+        "level_normalize": {
+          "window_sec": 1.0,
+          "hop_sec": 0.1,
+          "max_gain_db": 8.0,
+          "smooth_sec": 0.35
+        },
+        "level_algorithm": {
+          "active_range_db": 30.0,
+          "min_active_ratio": 0.1,
+          "min_active_frames": 3,
+          "min_gain_db": 0.1,
+          "min_source_windows": 1.5
+        }
+      }
     },
     {
       "_key": "knowledge-management::ep-02",
@@ -1363,7 +2963,32 @@
       "format": "duo",
       "chapter": "第二章 把文章变成可复用的资产",
       "voice": "",
-      "source_hash": "38db36ec885f190d"
+      "source_hash": "38db36ec885f190d",
+      "audio_post": {
+        "version": 3,
+        "loudnorm": {
+          "enabled": true,
+          "target_lufs": -16.0,
+          "true_peak_db": -1.5,
+          "lra": 11.0
+        },
+        "intro": null,
+        "outro": null,
+        "crossfade_sec": 0.5,
+        "level_normalize": {
+          "window_sec": 1.0,
+          "hop_sec": 0.1,
+          "max_gain_db": 8.0,
+          "smooth_sec": 0.35
+        },
+        "level_algorithm": {
+          "active_range_db": 30.0,
+          "min_active_ratio": 0.1,
+          "min_active_frames": 3,
+          "min_gain_db": 0.1,
+          "min_source_windows": 1.5
+        }
+      }
     },
     {
       "_key": "knowledge-management::ep-01",
@@ -1384,7 +3009,32 @@
       "format": "duo",
       "chapter": "第一章 为什么你的收藏夹在吃灰",
       "voice": "",
-      "source_hash": "38db36ec885f190d"
+      "source_hash": "38db36ec885f190d",
+      "audio_post": {
+        "version": 3,
+        "loudnorm": {
+          "enabled": true,
+          "target_lufs": -16.0,
+          "true_peak_db": -1.5,
+          "lra": 11.0
+        },
+        "intro": null,
+        "outro": null,
+        "crossfade_sec": 0.5,
+        "level_normalize": {
+          "window_sec": 1.0,
+          "hop_sec": 0.1,
+          "max_gain_db": 8.0,
+          "smooth_sec": 0.35
+        },
+        "level_algorithm": {
+          "active_range_db": 30.0,
+          "min_active_ratio": 0.1,
+          "min_active_frames": 3,
+          "min_gain_db": 0.1,
+          "min_source_windows": 1.5
+        }
+      }
     },
     {
       "_key": "when-platform-absorbs-you::ep-03",
@@ -1405,7 +3055,32 @@
       "format": "solo",
       "chapter": "第3部分",
       "voice": "",
-      "source_hash": "0005a9539884ab65"
+      "source_hash": "0005a9539884ab65",
+      "audio_post": {
+        "version": 3,
+        "loudnorm": {
+          "enabled": true,
+          "target_lufs": -16.0,
+          "true_peak_db": -1.5,
+          "lra": 11.0
+        },
+        "intro": null,
+        "outro": null,
+        "crossfade_sec": 0.5,
+        "level_normalize": {
+          "window_sec": 1.0,
+          "hop_sec": 0.1,
+          "max_gain_db": 8.0,
+          "smooth_sec": 0.35
+        },
+        "level_algorithm": {
+          "active_range_db": 30.0,
+          "min_active_ratio": 0.1,
+          "min_active_frames": 3,
+          "min_gain_db": 0.1,
+          "min_source_windows": 1.5
+        }
+      }
     },
     {
       "_key": "when-platform-absorbs-you::ep-02",
@@ -1426,7 +3101,32 @@
       "format": "solo",
       "chapter": "第2部分",
       "voice": "",
-      "source_hash": "0005a9539884ab65"
+      "source_hash": "0005a9539884ab65",
+      "audio_post": {
+        "version": 3,
+        "loudnorm": {
+          "enabled": true,
+          "target_lufs": -16.0,
+          "true_peak_db": -1.5,
+          "lra": 11.0
+        },
+        "intro": null,
+        "outro": null,
+        "crossfade_sec": 0.5,
+        "level_normalize": {
+          "window_sec": 1.0,
+          "hop_sec": 0.1,
+          "max_gain_db": 8.0,
+          "smooth_sec": 0.35
+        },
+        "level_algorithm": {
+          "active_range_db": 30.0,
+          "min_active_ratio": 0.1,
+          "min_active_frames": 3,
+          "min_gain_db": 0.1,
+          "min_source_windows": 1.5
+        }
+      }
     },
     {
       "_key": "when-platform-absorbs-you::ep-01",
@@ -1439,7 +3139,7 @@
       "created": "2026-08-01",
       "updated": "2026-11-29",
       "duration": 294,
-      "size": 4712115,
+      "size": 7068151,
       "url": "series/when-platform-absorbs-you/ep-01/episode.mp3",
       "series": "用三个晚上做的小工具，被 WorkBuddy 一夜归零了",
       "episode": 1,
@@ -1447,7 +3147,32 @@
       "format": "solo",
       "chapter": "第1部分",
       "voice": "",
-      "source_hash": "0005a9539884ab65"
+      "source_hash": "0005a9539884ab65",
+      "audio_post": {
+        "version": 3,
+        "loudnorm": {
+          "enabled": true,
+          "target_lufs": -16.0,
+          "true_peak_db": -1.5,
+          "lra": 11.0
+        },
+        "intro": null,
+        "outro": null,
+        "crossfade_sec": 0.5,
+        "level_normalize": {
+          "window_sec": 1.0,
+          "hop_sec": 0.1,
+          "max_gain_db": 8.0,
+          "smooth_sec": 0.35
+        },
+        "level_algorithm": {
+          "active_range_db": 30.0,
+          "min_active_ratio": 0.1,
+          "min_active_frames": 3,
+          "min_gain_db": 0.1,
+          "min_source_windows": 1.5
+        }
+      }
     },
     {
       "_key": "ai-infra-redefined::ep-19",
@@ -1468,7 +3193,32 @@
       "format": "duo",
       "chapter": "最后寄语",
       "voice": "",
-      "source_hash": "93ccde8f717ec89a"
+      "source_hash": "93ccde8f717ec89a",
+      "audio_post": {
+        "version": 3,
+        "loudnorm": {
+          "enabled": true,
+          "target_lufs": -16.0,
+          "true_peak_db": -1.5,
+          "lra": 11.0
+        },
+        "intro": null,
+        "outro": null,
+        "crossfade_sec": 0.5,
+        "level_normalize": {
+          "window_sec": 1.0,
+          "hop_sec": 0.1,
+          "max_gain_db": 8.0,
+          "smooth_sec": 0.35
+        },
+        "level_algorithm": {
+          "active_range_db": 30.0,
+          "min_active_ratio": 0.1,
+          "min_active_frames": 3,
+          "min_gain_db": 0.1,
+          "min_source_windows": 1.5
+        }
+      }
     },
     {
       "_key": "ai-infra-redefined::ep-18",
@@ -1489,7 +3239,32 @@
       "format": "duo",
       "chapter": "核心洞察",
       "voice": "",
-      "source_hash": "93ccde8f717ec89a"
+      "source_hash": "93ccde8f717ec89a",
+      "audio_post": {
+        "version": 3,
+        "loudnorm": {
+          "enabled": true,
+          "target_lufs": -16.0,
+          "true_peak_db": -1.5,
+          "lra": 11.0
+        },
+        "intro": null,
+        "outro": null,
+        "crossfade_sec": 0.5,
+        "level_normalize": {
+          "window_sec": 1.0,
+          "hop_sec": 0.1,
+          "max_gain_db": 8.0,
+          "smooth_sec": 0.35
+        },
+        "level_algorithm": {
+          "active_range_db": 30.0,
+          "min_active_ratio": 0.1,
+          "min_active_frames": 3,
+          "min_gain_db": 0.1,
+          "min_source_windows": 1.5
+        }
+      }
     },
     {
       "_key": "ai-infra-redefined::ep-17",
@@ -1510,7 +3285,32 @@
       "format": "duo",
       "chapter": "核心决策要点",
       "voice": "",
-      "source_hash": "93ccde8f717ec89a"
+      "source_hash": "93ccde8f717ec89a",
+      "audio_post": {
+        "version": 3,
+        "loudnorm": {
+          "enabled": true,
+          "target_lufs": -16.0,
+          "true_peak_db": -1.5,
+          "lra": 11.0
+        },
+        "intro": null,
+        "outro": null,
+        "crossfade_sec": 0.5,
+        "level_normalize": {
+          "window_sec": 1.0,
+          "hop_sec": 0.1,
+          "max_gain_db": 8.0,
+          "smooth_sec": 0.35
+        },
+        "level_algorithm": {
+          "active_range_db": 30.0,
+          "min_active_ratio": 0.1,
+          "min_active_frames": 3,
+          "min_gain_db": 0.1,
+          "min_source_windows": 1.5
+        }
+      }
     },
     {
       "_key": "ai-infra-redefined::ep-16",
@@ -1531,7 +3331,32 @@
       "format": "duo",
       "chapter": "未来展望",
       "voice": "",
-      "source_hash": "93ccde8f717ec89a"
+      "source_hash": "93ccde8f717ec89a",
+      "audio_post": {
+        "version": 3,
+        "loudnorm": {
+          "enabled": true,
+          "target_lufs": -16.0,
+          "true_peak_db": -1.5,
+          "lra": 11.0
+        },
+        "intro": null,
+        "outro": null,
+        "crossfade_sec": 0.5,
+        "level_normalize": {
+          "window_sec": 1.0,
+          "hop_sec": 0.1,
+          "max_gain_db": 8.0,
+          "smooth_sec": 0.35
+        },
+        "level_algorithm": {
+          "active_range_db": 30.0,
+          "min_active_ratio": 0.1,
+          "min_active_frames": 3,
+          "min_gain_db": 0.1,
+          "min_source_windows": 1.5
+        }
+      }
     },
     {
       "_key": "ai-infra-redefined::ep-15",
@@ -1552,7 +3377,32 @@
       "format": "duo",
       "chapter": "六大趋势总览",
       "voice": "",
-      "source_hash": "93ccde8f717ec89a"
+      "source_hash": "93ccde8f717ec89a",
+      "audio_post": {
+        "version": 3,
+        "loudnorm": {
+          "enabled": true,
+          "target_lufs": -16.0,
+          "true_peak_db": -1.5,
+          "lra": 11.0
+        },
+        "intro": null,
+        "outro": null,
+        "crossfade_sec": 0.5,
+        "level_normalize": {
+          "window_sec": 1.0,
+          "hop_sec": 0.1,
+          "max_gain_db": 8.0,
+          "smooth_sec": 0.35
+        },
+        "level_algorithm": {
+          "active_range_db": 30.0,
+          "min_active_ratio": 0.1,
+          "min_active_frames": 3,
+          "min_gain_db": 0.1,
+          "min_source_windows": 1.5
+        }
+      }
     },
     {
       "_key": "ai-infra-redefined::ep-14",
@@ -1573,7 +3423,32 @@
       "format": "duo",
       "chapter": "四种架构模式总览",
       "voice": "",
-      "source_hash": "93ccde8f717ec89a"
+      "source_hash": "93ccde8f717ec89a",
+      "audio_post": {
+        "version": 3,
+        "loudnorm": {
+          "enabled": true,
+          "target_lufs": -16.0,
+          "true_peak_db": -1.5,
+          "lra": 11.0
+        },
+        "intro": null,
+        "outro": null,
+        "crossfade_sec": 0.5,
+        "level_normalize": {
+          "window_sec": 1.0,
+          "hop_sec": 0.1,
+          "max_gain_db": 8.0,
+          "smooth_sec": 0.35
+        },
+        "level_algorithm": {
+          "active_range_db": 30.0,
+          "min_active_ratio": 0.1,
+          "min_active_frames": 3,
+          "min_gain_db": 0.1,
+          "min_source_windows": 1.5
+        }
+      }
     },
     {
       "_key": "ai-infra-redefined::ep-13",
@@ -1594,7 +3469,32 @@
       "format": "duo",
       "chapter": "3.6 观测与优化层",
       "voice": "",
-      "source_hash": "93ccde8f717ec89a"
+      "source_hash": "93ccde8f717ec89a",
+      "audio_post": {
+        "version": 3,
+        "loudnorm": {
+          "enabled": true,
+          "target_lufs": -16.0,
+          "true_peak_db": -1.5,
+          "lra": 11.0
+        },
+        "intro": null,
+        "outro": null,
+        "crossfade_sec": 0.5,
+        "level_normalize": {
+          "window_sec": 1.0,
+          "hop_sec": 0.1,
+          "max_gain_db": 8.0,
+          "smooth_sec": 0.35
+        },
+        "level_algorithm": {
+          "active_range_db": 30.0,
+          "min_active_ratio": 0.1,
+          "min_active_frames": 3,
+          "min_gain_db": 0.1,
+          "min_source_windows": 1.5
+        }
+      }
     },
     {
       "_key": "ai-infra-redefined::ep-12",
@@ -1607,7 +3507,7 @@
       "created": "2026-08-02",
       "updated": "2026-11-29",
       "duration": 190,
-      "size": 3054071,
+      "size": 4581085,
       "url": "series/ai-infra-redefined/ep-12/episode.mp3",
       "series": "重新定义AI Infra：从GPU堆砌到全栈基础设施的进化",
       "episode": 12,
@@ -1615,7 +3515,32 @@
       "format": "duo",
       "chapter": "3.5 数据管理层",
       "voice": "",
-      "source_hash": "93ccde8f717ec89a"
+      "source_hash": "93ccde8f717ec89a",
+      "audio_post": {
+        "version": 3,
+        "loudnorm": {
+          "enabled": true,
+          "target_lufs": -16.0,
+          "true_peak_db": -1.5,
+          "lra": 11.0
+        },
+        "intro": null,
+        "outro": null,
+        "crossfade_sec": 0.5,
+        "level_normalize": {
+          "window_sec": 1.0,
+          "hop_sec": 0.1,
+          "max_gain_db": 8.0,
+          "smooth_sec": 0.35
+        },
+        "level_algorithm": {
+          "active_range_db": 30.0,
+          "min_active_ratio": 0.1,
+          "min_active_frames": 3,
+          "min_gain_db": 0.1,
+          "min_source_windows": 1.5
+        }
+      }
     },
     {
       "_key": "ai-infra-redefined::ep-11",
@@ -1628,7 +3553,7 @@
       "created": "2026-08-02",
       "updated": "2026-11-29",
       "duration": 153,
-      "size": 3679547,
+      "size": 2453046,
       "url": "series/ai-infra-redefined/ep-11/episode.mp3",
       "series": "重新定义AI Infra：从GPU堆砌到全栈基础设施的进化",
       "episode": 11,
@@ -1636,7 +3561,32 @@
       "format": "duo",
       "chapter": "3.4 调度与编排层",
       "voice": "",
-      "source_hash": "93ccde8f717ec89a"
+      "source_hash": "93ccde8f717ec89a",
+      "audio_post": {
+        "version": 3,
+        "loudnorm": {
+          "enabled": true,
+          "target_lufs": -16.0,
+          "true_peak_db": -1.5,
+          "lra": 11.0
+        },
+        "intro": null,
+        "outro": null,
+        "crossfade_sec": 0.5,
+        "level_normalize": {
+          "window_sec": 1.0,
+          "hop_sec": 0.1,
+          "max_gain_db": 8.0,
+          "smooth_sec": 0.35
+        },
+        "level_algorithm": {
+          "active_range_db": 30.0,
+          "min_active_ratio": 0.1,
+          "min_active_frames": 3,
+          "min_gain_db": 0.1,
+          "min_source_windows": 1.5
+        }
+      }
     },
     {
       "_key": "ai-infra-redefined::ep-10",
@@ -1657,7 +3607,32 @@
       "format": "duo",
       "chapter": "3.3 框架与运行时层",
       "voice": "",
-      "source_hash": "93ccde8f717ec89a"
+      "source_hash": "93ccde8f717ec89a",
+      "audio_post": {
+        "version": 3,
+        "loudnorm": {
+          "enabled": true,
+          "target_lufs": -16.0,
+          "true_peak_db": -1.5,
+          "lra": 11.0
+        },
+        "intro": null,
+        "outro": null,
+        "crossfade_sec": 0.5,
+        "level_normalize": {
+          "window_sec": 1.0,
+          "hop_sec": 0.1,
+          "max_gain_db": 8.0,
+          "smooth_sec": 0.35
+        },
+        "level_algorithm": {
+          "active_range_db": 30.0,
+          "min_active_ratio": 0.1,
+          "min_active_frames": 3,
+          "min_gain_db": 0.1,
+          "min_source_windows": 1.5
+        }
+      }
     },
     {
       "_key": "ai-infra-redefined::ep-09",
@@ -1678,7 +3653,32 @@
       "format": "duo",
       "chapter": "3.2 虚拟化与资源管理层",
       "voice": "",
-      "source_hash": "93ccde8f717ec89a"
+      "source_hash": "93ccde8f717ec89a",
+      "audio_post": {
+        "version": 3,
+        "loudnorm": {
+          "enabled": true,
+          "target_lufs": -16.0,
+          "true_peak_db": -1.5,
+          "lra": 11.0
+        },
+        "intro": null,
+        "outro": null,
+        "crossfade_sec": 0.5,
+        "level_normalize": {
+          "window_sec": 1.0,
+          "hop_sec": 0.1,
+          "max_gain_db": 8.0,
+          "smooth_sec": 0.35
+        },
+        "level_algorithm": {
+          "active_range_db": 30.0,
+          "min_active_ratio": 0.1,
+          "min_active_frames": 3,
+          "min_gain_db": 0.1,
+          "min_source_windows": 1.5
+        }
+      }
     },
     {
       "_key": "ai-infra-redefined::ep-08",
@@ -1699,7 +3699,32 @@
       "format": "duo",
       "chapter": "3.1 硬件层 - 算力底座",
       "voice": "",
-      "source_hash": "93ccde8f717ec89a"
+      "source_hash": "93ccde8f717ec89a",
+      "audio_post": {
+        "version": 3,
+        "loudnorm": {
+          "enabled": true,
+          "target_lufs": -16.0,
+          "true_peak_db": -1.5,
+          "lra": 11.0
+        },
+        "intro": null,
+        "outro": null,
+        "crossfade_sec": 0.5,
+        "level_normalize": {
+          "window_sec": 1.0,
+          "hop_sec": 0.1,
+          "max_gain_db": 8.0,
+          "smooth_sec": 0.35
+        },
+        "level_algorithm": {
+          "active_range_db": 30.0,
+          "min_active_ratio": 0.1,
+          "min_active_frames": 3,
+          "min_gain_db": 0.1,
+          "min_source_windows": 1.5
+        }
+      }
     },
     {
       "_key": "ai-infra-redefined::ep-07",
@@ -1720,7 +3745,32 @@
       "format": "duo",
       "chapter": "2.4 训练 vs 推理的架构差异",
       "voice": "",
-      "source_hash": "93ccde8f717ec89a"
+      "source_hash": "93ccde8f717ec89a",
+      "audio_post": {
+        "version": 3,
+        "loudnorm": {
+          "enabled": true,
+          "target_lufs": -16.0,
+          "true_peak_db": -1.5,
+          "lra": 11.0
+        },
+        "intro": null,
+        "outro": null,
+        "crossfade_sec": 0.5,
+        "level_normalize": {
+          "window_sec": 1.0,
+          "hop_sec": 0.1,
+          "max_gain_db": 8.0,
+          "smooth_sec": 0.35
+        },
+        "level_algorithm": {
+          "active_range_db": 30.0,
+          "min_active_ratio": 0.1,
+          "min_active_frames": 3,
+          "min_gain_db": 0.1,
+          "min_source_windows": 1.5
+        }
+      }
     },
     {
       "_key": "ai-infra-redefined::ep-06",
@@ -1741,7 +3791,32 @@
       "format": "duo",
       "chapter": "2.3 解耦责任边界",
       "voice": "",
-      "source_hash": "93ccde8f717ec89a"
+      "source_hash": "93ccde8f717ec89a",
+      "audio_post": {
+        "version": 3,
+        "loudnorm": {
+          "enabled": true,
+          "target_lufs": -16.0,
+          "true_peak_db": -1.5,
+          "lra": 11.0
+        },
+        "intro": null,
+        "outro": null,
+        "crossfade_sec": 0.5,
+        "level_normalize": {
+          "window_sec": 1.0,
+          "hop_sec": 0.1,
+          "max_gain_db": 8.0,
+          "smooth_sec": 0.35
+        },
+        "level_algorithm": {
+          "active_range_db": 30.0,
+          "min_active_ratio": 0.1,
+          "min_active_frames": 3,
+          "min_gain_db": 0.1,
+          "min_source_windows": 1.5
+        }
+      }
     },
     {
       "_key": "ai-infra-redefined::ep-05",
@@ -1762,7 +3837,32 @@
       "format": "duo",
       "chapter": "2.2 分层优化的典型场景",
       "voice": "",
-      "source_hash": "93ccde8f717ec89a"
+      "source_hash": "93ccde8f717ec89a",
+      "audio_post": {
+        "version": 3,
+        "loudnorm": {
+          "enabled": true,
+          "target_lufs": -16.0,
+          "true_peak_db": -1.5,
+          "lra": 11.0
+        },
+        "intro": null,
+        "outro": null,
+        "crossfade_sec": 0.5,
+        "level_normalize": {
+          "window_sec": 1.0,
+          "hop_sec": 0.1,
+          "max_gain_db": 8.0,
+          "smooth_sec": 0.35
+        },
+        "level_algorithm": {
+          "active_range_db": 30.0,
+          "min_active_ratio": 0.1,
+          "min_active_frames": 3,
+          "min_gain_db": 0.1,
+          "min_source_windows": 1.5
+        }
+      }
     },
     {
       "_key": "ai-infra-redefined::ep-04",
@@ -1783,7 +3883,32 @@
       "format": "duo",
       "chapter": "2.1 架构总览",
       "voice": "",
-      "source_hash": "93ccde8f717ec89a"
+      "source_hash": "93ccde8f717ec89a",
+      "audio_post": {
+        "version": 3,
+        "loudnorm": {
+          "enabled": true,
+          "target_lufs": -16.0,
+          "true_peak_db": -1.5,
+          "lra": 11.0
+        },
+        "intro": null,
+        "outro": null,
+        "crossfade_sec": 0.5,
+        "level_normalize": {
+          "window_sec": 1.0,
+          "hop_sec": 0.1,
+          "max_gain_db": 8.0,
+          "smooth_sec": 0.35
+        },
+        "level_algorithm": {
+          "active_range_db": 30.0,
+          "min_active_ratio": 0.1,
+          "min_active_frames": 3,
+          "min_gain_db": 0.1,
+          "min_source_windows": 1.5
+        }
+      }
     },
     {
       "_key": "ai-infra-redefined::ep-03",
@@ -1804,7 +3929,32 @@
       "format": "duo",
       "chapter": "1.3 论点：AI Infra需要分层、分场景理解",
       "voice": "",
-      "source_hash": "93ccde8f717ec89a"
+      "source_hash": "93ccde8f717ec89a",
+      "audio_post": {
+        "version": 3,
+        "loudnorm": {
+          "enabled": true,
+          "target_lufs": -16.0,
+          "true_peak_db": -1.5,
+          "lra": 11.0
+        },
+        "intro": null,
+        "outro": null,
+        "crossfade_sec": 0.5,
+        "level_normalize": {
+          "window_sec": 1.0,
+          "hop_sec": 0.1,
+          "max_gain_db": 8.0,
+          "smooth_sec": 0.35
+        },
+        "level_algorithm": {
+          "active_range_db": 30.0,
+          "min_active_ratio": 0.1,
+          "min_active_frames": 3,
+          "min_gain_db": 0.1,
+          "min_source_windows": 1.5
+        }
+      }
     },
     {
       "_key": "ai-infra-redefined::ep-02",
@@ -1825,7 +3975,32 @@
       "format": "duo",
       "chapter": "1.2 关键区分：训练集群 vs 推理集群的本质差异",
       "voice": "",
-      "source_hash": "93ccde8f717ec89a"
+      "source_hash": "93ccde8f717ec89a",
+      "audio_post": {
+        "version": 3,
+        "loudnorm": {
+          "enabled": true,
+          "target_lufs": -16.0,
+          "true_peak_db": -1.5,
+          "lra": 11.0
+        },
+        "intro": null,
+        "outro": null,
+        "crossfade_sec": 0.5,
+        "level_normalize": {
+          "window_sec": 1.0,
+          "hop_sec": 0.1,
+          "max_gain_db": 8.0,
+          "smooth_sec": 0.35
+        },
+        "level_algorithm": {
+          "active_range_db": 30.0,
+          "min_active_ratio": 0.1,
+          "min_active_frames": 3,
+          "min_gain_db": 0.1,
+          "min_source_windows": 1.5
+        }
+      }
     },
     {
       "_key": "ai-infra-redefined::ep-01",
@@ -1846,7 +4021,32 @@
       "format": "duo",
       "chapter": "1.1 现象：GPU抢购狂潮背后的认知盲区",
       "voice": "",
-      "source_hash": "93ccde8f717ec89a"
+      "source_hash": "93ccde8f717ec89a",
+      "audio_post": {
+        "version": 3,
+        "loudnorm": {
+          "enabled": true,
+          "target_lufs": -16.0,
+          "true_peak_db": -1.5,
+          "lra": 11.0
+        },
+        "intro": null,
+        "outro": null,
+        "crossfade_sec": 0.5,
+        "level_normalize": {
+          "window_sec": 1.0,
+          "hop_sec": 0.1,
+          "max_gain_db": 8.0,
+          "smooth_sec": 0.35
+        },
+        "level_algorithm": {
+          "active_range_db": 30.0,
+          "min_active_ratio": 0.1,
+          "min_active_frames": 3,
+          "min_gain_db": 0.1,
+          "min_source_windows": 1.5
+        }
+      }
     }
   ]
 }

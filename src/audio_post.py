@@ -32,7 +32,6 @@ CLI
 from __future__ import annotations
 
 import argparse
-import json
 import os
 import re
 import shutil
@@ -46,7 +45,11 @@ from typing import Any, Mapping
 
 import yaml
 
+from . import level_normalize
+from .config_util import as_float
 from .core import EXIT_PIPELINE_FAIL, PipelineError
+from .ffmpeg_util import last_json, probe_duration, run
+from .level_normalize import LevelNormConfig, parse_level_norm_config
 from .log import logger as log
 
 # --- 输出规格（写死，不进 config：整站一致性 > 单集灵活）--------------------
@@ -91,25 +94,22 @@ class AudioConfig:
     intro: Path | None = None
     outro: Path | None = None
     crossfade_sec: float = DEFAULT_CROSSFADE_SEC
+    level_norm: LevelNormConfig = LevelNormConfig()
 
     @property
     def needs_processing(self) -> bool:
-        """无 intro/outro 且未开 loudnorm 时为 False —— 此时 build 必须完全跳过后处理。"""
-        return self.loudnorm_enabled or self.intro is not None or self.outro is not None
+        """无 intro/outro、未开 loudnorm 且未开短时电平归一时为 False（build 完全跳过）。"""
+        return (
+            self.loudnorm_enabled
+            or self.level_norm.enabled
+            or self.intro is not None
+            or self.outro is not None
+        )
 
 
 # ---------------------------------------------------------------------------
 # 配置解析与启动前校验（fail fast）
 # ---------------------------------------------------------------------------
-def _as_float(value: Any, field: str, default: float) -> float:
-    if value is None:
-        return default
-    try:
-        return float(value)
-    except (TypeError, ValueError) as e:
-        raise PipelineError(f"config 的 {field} 必须是数字，当前是 {value!r}") from e
-
-
 def _as_path(value: Any, field: str, base_dir: Path) -> Path | None:
     if value in (None, ""):
         return None
@@ -161,22 +161,22 @@ def parse_audio_config(cfg: Mapping[str, Any], *, base_dir: Path | None = None) 
     if not isinstance(enabled, bool):
         raise PipelineError(f"config 的 audio.loudnorm.enabled 必须是 true/false，当前是 {enabled!r}")
 
-    target = _as_float(loud.get("target_lufs"), "audio.loudnorm.target_lufs", DEFAULT_TARGET_LUFS)
+    target = as_float(loud.get("target_lufs"), "audio.loudnorm.target_lufs", DEFAULT_TARGET_LUFS)
     if not -70.0 <= target <= -5.0:
         raise PipelineError(f"audio.loudnorm.target_lufs 必须在 -70..-5 之间，当前是 {target}")
 
-    tp = _as_float(loud.get("true_peak_db"), "audio.loudnorm.true_peak_db", DEFAULT_TRUE_PEAK_DB)
+    tp = as_float(loud.get("true_peak_db"), "audio.loudnorm.true_peak_db", DEFAULT_TRUE_PEAK_DB)
     if not -9.0 <= tp <= 0.0:
         raise PipelineError(f"audio.loudnorm.true_peak_db 必须在 -9..0 之间，当前是 {tp}")
 
-    lra = _as_float(loud.get("lra"), "audio.loudnorm.lra", DEFAULT_LRA)
+    lra = as_float(loud.get("lra"), "audio.loudnorm.lra", DEFAULT_LRA)
     if not 1.0 <= lra <= 50.0:
         raise PipelineError(f"audio.loudnorm.lra 必须在 1..50 之间，当前是 {lra}")
 
     intro_val = _path_field(audio.get("intro"), "audio.intro")
     outro_val = _path_field(audio.get("outro"), "audio.outro")
 
-    crossfade = _as_float(audio.get("crossfade_sec"), "audio.crossfade_sec", DEFAULT_CROSSFADE_SEC)
+    crossfade = as_float(audio.get("crossfade_sec"), "audio.crossfade_sec", DEFAULT_CROSSFADE_SEC)
     if crossfade < 0:
         raise PipelineError(f"audio.crossfade_sec 不能为负，当前是 {crossfade}")
 
@@ -188,6 +188,7 @@ def parse_audio_config(cfg: Mapping[str, Any], *, base_dir: Path | None = None) 
         intro=_as_path(intro_val, "audio.intro.path", base),
         outro=_as_path(outro_val, "audio.outro.path", base),
         crossfade_sec=crossfade,
+        level_norm=parse_level_norm_config(audio.get("level_normalize")),
     )
 
 
@@ -204,7 +205,7 @@ def validate_audio_config(cfg: Mapping[str, Any], *, base_dir: Path | None = Non
         # acrossfade 会按较短的一侧截断：crossfade 不短于片头/片尾时整段被吃掉，
         # ffmpeg 不会报错，必须在开跑前拦下来（body 的时长要到 TTS 之后才知道，
         # 在 postprocess_episode 里补一条同样的校验）。
-        dur = probe_duration_float(path)
+        dur = probe_duration(path)
         if acfg.crossfade_sec > 0 and dur <= acfg.crossfade_sec:
             raise PipelineError(
                 f"{role} 时长 {dur:.2f}s 不大于 audio.crossfade_sec={acfg.crossfade_sec}s，"
@@ -226,20 +227,6 @@ def _require_ffmpeg() -> None:
         )
 
 
-def _run(cmd: list[str], *, step: str) -> subprocess.CompletedProcess[str]:
-    try:
-        proc = subprocess.run(cmd, capture_output=True, text=True)
-    except OSError as e:  # pragma: no cover - 已由 _require_ffmpeg 提前拦截
-        raise PipelineError(f"{step} 无法执行 ffmpeg: {e}") from e
-    if proc.returncode != 0:
-        tail = (proc.stderr or "").strip().splitlines()[-12:]
-        raise PipelineError(
-            f"{step} 失败（ffmpeg exit {proc.returncode}）",
-            hint=" | ".join(tail) or None,
-        )
-    return proc
-
-
 def _probe_audio_stream(path: Path, *, role: str = "input") -> None:
     if not path.is_file():
         raise PipelineError(f"{role} 音频不存在: {path}")
@@ -255,41 +242,9 @@ def _probe_audio_stream(path: Path, *, role: str = "input") -> None:
         )
 
 
-def probe_duration_float(path: Path) -> float:
-    """精确时长（秒）；解析不出来就报错，不能静默当 0 让 manifest 记错。"""
-    proc = _run(
-        ["ffprobe", "-v", "error", "-show_entries", "format=duration",
-         "-of", "default=nw=1:nk=1", str(path)],
-        step=f"读取时长 {path.name}",
-    )
-    try:
-        return float((proc.stdout or "").strip())
-    except ValueError as e:
-        raise PipelineError(
-            f"无法解析 {path.name} 的时长: {(proc.stdout or '').strip()!r}"
-        ) from e
-
-
 def probe_duration_sec(path: Path) -> int:
     """整秒时长（截断，manifest 的统一口径）。"""
-    return int(probe_duration_float(path))
-
-
-def _last_json(text: str) -> dict[str, Any]:
-    """从 ffmpeg stderr 里取最后一对完整的 {...}（loudnorm 的 print_format=json）。"""
-    end = text.rfind("}")
-    while end != -1:
-        start = text.rfind("{", 0, end)
-        if start == -1:
-            break
-        try:
-            data = json.loads(text[start:end + 1])
-            if isinstance(data, dict) and "input_i" in data:
-                return data
-        except json.JSONDecodeError:
-            pass
-        end = start - 1
-    raise PipelineError("无法从 ffmpeg 输出解析 loudnorm 测量结果", hint=text[-400:] or None)
+    return int(probe_duration(path))
 
 
 def measure(path: Path, *, dual_mono: bool = True) -> dict[str, float]:
@@ -299,12 +254,12 @@ def measure(path: Path, *, dual_mono: bool = True) -> dict[str, float]:
     传 False 可得到 ffmpeg 对单声道文件的原始读数（通常比 dual_mono 低约 3 LU），
     只用于日志里给人工试听作参考。
     """
-    proc = _run(
+    proc = run(
         ["ffmpeg", "-hide_banner", "-nostats", "-i", str(path),
          "-af", _measure_filter(dual_mono=dual_mono), "-f", "null", "-"],
         step=f"测量 {path.name}",
     )
-    data = _last_json(proc.stderr or "")
+    data = last_json(proc.stderr or "", step=f"测量 {path.name}")
     return {
         "i": float(data["input_i"]),
         "tp": float(data["input_tp"]),
@@ -383,13 +338,13 @@ def _ffmpeg_inputs(mp3: Path, acfg: AudioConfig) -> tuple[list[str], int]:
 
 def _measure_chain_loudness(inputs: list[str], chain: str, mp3: Path) -> dict[str, float]:
     """pass 1：测量「拼接后、归一化前」的响度（intro/outro 也计入整体）。"""
-    proc = _run(
+    proc = run(
         ["ffmpeg", "-hide_banner", "-nostats", *inputs,
          "-filter_complex", chain + f";[{_BODY}]" + _measure_filter(dual_mono=True),
          "-f", "null", "-"],
         step=f"测量 {mp3.name}（第一遍）",
     )
-    raw = _last_json(proc.stderr or "")
+    raw = last_json(proc.stderr or "", step=f"测量 {mp3.name}（第一遍）")
     return {
         "i": float(raw["input_i"]),
         "tp": float(raw["input_tp"]),
@@ -423,7 +378,7 @@ def _render_pcm(
     render_chain = chain + f";[{_BODY}]" + ",".join(stages) + "[out]"
 
     wav = _new_tmp(mp3.parent, ".pp", ".wav")
-    proc = _run(
+    proc = run(
         ["ffmpeg", "-y", "-hide_banner", "-nostats", *inputs,
          "-filter_complex", render_chain, "-map", "[out]",
          "-ar", str(PCM_SAMPLE_RATE), "-ac", "1", "-c:a", "pcm_f32le", str(wav)],
@@ -432,7 +387,7 @@ def _render_pcm(
     norm_type = "unknown"
     if acfg.loudnorm_enabled:
         try:
-            norm_type = str(_last_json(proc.stderr or "")["normalization_type"])
+            norm_type = str(last_json(proc.stderr or "", step="渲染 PCM")["normalization_type"])
         except (PipelineError, KeyError):
             pass  # 拿不到不影响产物，日志里保持 unknown
     return wav, norm_type
@@ -444,7 +399,7 @@ def _encode_mp3(wav: Path, out: Path, *, bitrate: str, gain_db: float = 0.0) -> 
     if gain_db:
         cmd += ["-af", f"volume={gain_db:.2f}dB"]
     cmd += ["-c:a", "libmp3lame", "-b:a", bitrate, str(out)]
-    _run(cmd, step=f"编码 mp3 {out.name}（{bitrate}）")
+    run(cmd, step=f"编码 mp3 {out.name}（{bitrate}）")
 
 
 # ---------------------------------------------------------------------------
@@ -473,7 +428,7 @@ def postprocess_episode(
     _probe_audio_stream(mp3, role="正文")
     # 正文比 crossfade 还短时 acrossfade 会把整段吃掉，ffmpeg 不会报错，提前拦下
     if acfg.crossfade_sec > 0:
-        body_dur = probe_duration_float(mp3)
+        body_dur = probe_duration(mp3)
         if body_dur <= acfg.crossfade_sec:
             raise PipelineError(
                 f"正文时长 {body_dur:.2f}s 不大于 audio.crossfade_sec={acfg.crossfade_sec}s，"
@@ -481,12 +436,23 @@ def postprocess_episode(
                 hint="缩短 audio.crossfade_sec，或换更长的 intro/outro。",
             )
 
-    inputs, n_inputs = _ffmpeg_inputs(mp3, acfg)
-    chain = _concat_chain(acfg, n_inputs=n_inputs)
-
     wav: Path | None = None
     tmp_mp3: Path | None = None
+    body_norm: Path | None = None
     try:
+        # 短时电平归一在整集 loudnorm 之前、只作用于正文（intro/outro 保持原样）：
+        # 先把正文渲染成 48k mono PCM 并乘上逐句增益，再交给拼接+loudnorm 流程。
+        body: Path = mp3
+        if acfg.level_norm.enabled:
+            body_norm = _new_tmp(mp3.parent, ".pp", ".wav")
+            info = level_normalize.normalize_levels(mp3, body_norm, acfg.level_norm)
+            log.debug(
+                f"[audio] {mp3.name} 短时电平归一: applied={info['applied']} "
+                f"frames={info['frames']} span={info['gain_span_db']}dB"
+            )
+            body = body_norm
+        inputs, n_inputs = _ffmpeg_inputs(body, acfg)
+        chain = _concat_chain(acfg, n_inputs=n_inputs)
         measured = (
             _measure_chain_loudness(inputs, chain, mp3) if acfg.loudnorm_enabled else None
         )
@@ -600,7 +566,7 @@ def postprocess_episode(
         tmp_mp3 = None
         return probe_duration_sec(mp3), mp3.stat().st_size
     finally:
-        for p in (wav, tmp_mp3):
+        for p in (wav, tmp_mp3, body_norm):
             if p is not None:
                 Path(p).unlink(missing_ok=True)
 
@@ -623,8 +589,10 @@ def audio_post_fingerprint(acfg: AudioConfig) -> dict[str, Any]:
     回填把磁盘上的 mp3 当「正文」再处理一遍；没有指纹时，配了 intro/outro 的第二次
     回填会再拼一层片头（实测 4.02s -> 5.54s -> 7.07s，且不报警）。
     """
-    return {
-        "version": 1,
+    fp: dict[str, Any] = {
+        # 关掉短时归一后处理路径与 #12 之前完全一致，沿用旧指纹（version 1），
+        # 否则存量集会被误判成「配置变了」而整体重编码。
+        "version": 3 if acfg.level_norm.enabled else 1,
         "loudnorm": {
             "enabled": acfg.loudnorm_enabled,
             "target_lufs": acfg.target_lufs,
@@ -635,6 +603,23 @@ def audio_post_fingerprint(acfg: AudioConfig) -> dict[str, Any]:
         "outro": str(acfg.outro) if acfg.outro is not None else None,
         "crossfade_sec": acfg.crossfade_sec,
     }
+    if acfg.level_norm.enabled:
+        fp["level_normalize"] = {
+            "window_sec": acfg.level_norm.window_sec,
+            "hop_sec": acfg.level_norm.hop_sec,
+            "max_gain_db": acfg.level_norm.max_gain_db,
+            "smooth_sec": acfg.level_norm.smooth_sec,
+        }
+        # 算法常量也进指纹：改活跃判定/最小增益等常量同样会让旧产物失效，
+        # 否则「改了常量但配置没变」的集永远不会重跑。
+        fp["level_algorithm"] = {
+            "active_range_db": level_normalize.ACTIVE_RANGE_DB,
+            "min_active_ratio": level_normalize.MIN_ACTIVE_RATIO,
+            "min_active_frames": level_normalize.MIN_ACTIVE_FRAMES,
+            "min_gain_db": level_normalize.MIN_GAIN_DB,
+            "min_source_windows": level_normalize.MIN_SOURCE_WINDOWS,
+        }
+    return fp
 
 
 def backfill(

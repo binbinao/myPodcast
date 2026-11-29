@@ -140,10 +140,20 @@ class TestParseConfig(_TmpCase):
             )
 
     def test_disabled_without_intro_outro_needs_no_processing(self) -> None:
+        # 两个阶段都关掉才算「完全跳过后处理」；level_normalize 缺省开启（issue #12）
+        acfg = parse_audio_config(
+            {"audio": {"loudnorm": {"enabled": False},
+                       "level_normalize": {"enabled": False}}},
+            base_dir=self.tmp,
+        )
+        self.assertFalse(acfg.needs_processing)
+
+    def test_level_normalize_alone_requires_processing(self) -> None:
         acfg = parse_audio_config(
             {"audio": {"loudnorm": {"enabled": False}}}, base_dir=self.tmp
         )
-        self.assertFalse(acfg.needs_processing)
+        self.assertTrue(acfg.needs_processing,
+                        "loudnorm 关了但短时归一还在，仍需进入后处理")
 
 
 @unittest.skipUnless(HAS_FFMPEG, "需要 ffmpeg/ffprobe")
@@ -224,7 +234,10 @@ class TestPostprocess(_TmpCase):
         mp3 = _tone(self.tmp / "episode.mp3", seconds=3)
         before = mp3.read_bytes()
         result = postprocess_episode(
-            mp3, {"audio": {"loudnorm": {"enabled": False}}}, base_dir=self.tmp
+            mp3,
+            {"audio": {"loudnorm": {"enabled": False},
+                       "level_normalize": {"enabled": False}}},
+            base_dir=self.tmp,
         )
         self.assertIsNone(result, "未启用且无 intro/outro 时必须返回 None（build 走原路径）")
         self.assertEqual(mp3.read_bytes(), before, "跳过后处理时文件必须字节一致")
@@ -505,7 +518,9 @@ class TestBackfill(_TmpCase):
         out = self.tmp / "output"
         (out / "series").mkdir(parents=True)
         with self.assertRaises(PipelineError):
-            backfill(out, {"audio": {"loudnorm": {"enabled": False}}}, base_dir=self.tmp)
+            backfill(out, {"audio": {"loudnorm": {"enabled": False},
+                                     "level_normalize": {"enabled": False}}},
+                     base_dir=self.tmp)
 
 
 if __name__ == "__main__":  # pragma: no cover

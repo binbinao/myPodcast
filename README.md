@@ -65,7 +65,12 @@ python3.13 -m venv .venv
 | `src/prepare.py` | `raw/` → `drafts/` 流水线入口；`--mark-reviewed` / `--freeze` 改 stage；`--force` / `--regenerate-outline` / `--outline-only` 控制系列重生成 |
 | `src/build.py` | `drafts/` → `output/`。**draft 只读**（不再做 LLM 二次改写）。**支持断点续传**：manifest 含 `source_hash`，未变跳过；`--only ep-XX` / `--from ep-XX` / `--retry-failed` / `--force` |
 | `src/tts.py` | TTS backend registry：`@register` 抽象。支持 qwen3-local（本机，默认）/ edge-tts / minimax / qwen-tts（SCNet 云）/ fish-speech |
-| `src/audio_post.py` | **成片后处理**：intro/outro 拼接（`acrossfade`）+ 整集两遍 loudnorm（-16 LUFS / -1.5 dBTP，`dual_mono` 口径）；PCM 域校正，最终只编码一次（必要时升码率，无有损代际）；`--backfill` 回填存量并同步 manifest |
+| `src/audio_post.py` | **成片后处理**：正文短时电平归一 → intro/outro 拼接（`acrossfade`）→ 整集两遍 loudnorm（-16 LUFS / -1.5 dBTP，`dual_mono` 口径）；PCM 域校正，最终只编码一次（必要时升码率，无有损代际）；`--backfill` 回填存量并同步 manifest |
+| `src/level_normalize.py` | **短时电平归一**（issue #12）：1 s 窗能量均值 vs 整集参考，按 ±8 dB clamp + EMA 平滑出纯增益曲线，压平 TTS 逐句音量阶梯而不压动态；静音段不外推 |
+| `src/level_norm_config.py` | `audio.level_normalize` 的配置模型与校验（范围、hop ≤ window、类型），非法值抛 `PipelineError` |
+| `src/ffmpeg_util.py` | ffmpeg/ffprobe 调用的统一失败语义（`PipelineError` + stderr 尾部）、时长读取、stderr JSON 提取 |
+| `src/config_util.py` | config 数字字段的严格解析助手（`audio_post` 与 `level_norm_config` 共用） |
+| `src/audio_probe.py` | 音频验收探针：silencedetect 切 `>=5 s` 语音泡，逐泡 `ebur128` I，报极差（阈值 2.0 LU）；CLI：`python -m src.audio_probe <episode.mp3...> [--json]` |
 | `src/backends/{qwen3_local,edge,minimax,qwen_tts,fishspeech}.py` | TTS 后端实现 |
 | `src/backends/qwen3_local.py` | 本机 Qwen3-TTS 后端（客户端）；服务实现体在 `scripts/qwen3-tts-local/` |
 | `src/prosody.py` | 韵律规划。heuristic（零依赖，按标点） / llm（按情绪打标）；缓解单人播客单调 |
@@ -328,7 +333,7 @@ push 到 main 自动构建并部署到 gh-pages，**走 skip-audio 模式**：�
 .venv/bin/python -m unittest discover -s tests -v
 ```
 
-310 个 case，覆盖命名 / 校验 / voicecaster / split / stage 契约 / 血缘 / 系列大纲与上下文 / output 契约 / 续传判定 / 音频后处理等模块。测试本身零 Python 外部依赖；`test_audio_post` 需要本机 ffmpeg/ffprobe。
+334 个 case，覆盖命名 / 校验 / voicecaster / split / stage 契约 / 血缘 / 系列大纲与上下文 / output 契约 / 续传判定 / 音频后处理与短时电平归一等模块。测试本身零 Python 外部依赖；`test_audio_post` / `test_level_normalize` / `test_audio_probe` 需要本机 ffmpeg/ffprobe。
 
 其中 `test_stages.py::TestBuildReadOnlyContract` 是**机械守卫**：AST 扫描 `build.py`，
 一旦重新 import `llm`、或调用 `llm_complete()` / `heuristic_clean()` 就 fail ——

@@ -153,13 +153,14 @@ tts:
     instructions: ""         # 全局音色指令（自然语言），如"用沉稳亲和的电台主播腔"
     use_emotion: true        # 把 prosody emotion 标签翻译成 instructions 注入
 
-# 成片后处理：Intro/Outro 拼接 + 响度标准化（src/audio_post.py）
+# 成片后处理：短时电平归一 + Intro/Outro 拼接 + 响度标准化（src/audio_post.py）
 # build 在 TTS 合成出 episode.mp3 之后、写 shownotes/manifest 之前跑：
-#   intro -> 正文 -> outro（acrossfade）-> 两遍 loudnorm -> 只编码一次 mp3
+#   正文短时电平归一 -> intro -> 正文 -> outro（acrossfade）-> 两遍 loudnorm -> 只编码一次 mp3
 # 响度口径：输出单声道，loudnorm 开 dual_mono=true，目标 -16 LUFS / -1.5 dBTP
 # （单声道在立体声设备上被复制成两路，口径按双声道播放；普通单声道测量约 -19 LUFS）。
-# enabled=false 且 intro/outro.path 都为 null 时完全跳过后处理，与旧行为字节一致。
+# loudnorm 与 level_normalize 都关、且 intro/outro.path 都为 null 时才完全跳过后处理。
 # 存量成片回填：python -m src.audio_post --backfill
+# 验收探针：python -m src.audio_probe output/series/*/ep-*/episode.mp3 --json（不达标退出码 1）
 audio:
   loudnorm:
     enabled: true             # 默认开启；关掉只影响以后的新集（回填需显式跑 CLI）
@@ -171,6 +172,15 @@ audio:
   outro:
     path: null                # 例：assets/audio/outro.mp3；null = 不加片尾
   crossfade_sec: 0.5          # intro/outro 与正文之间的 acrossfade 秒数；0 = 硬切
+  # 短时电平归一（issue #12）：逐句音量阶梯压平，纯增益、不压动态。
+  # 约 1 s 窗内的局部电平与整集参考相减得到增益，静音段不外推（不抬呼吸/底噪）。
+  # 验收口径：>=5 s 语音泡逐泡 I 极差 <= 2.0 LU（python -m src.audio_probe）。
+  level_normalize:
+    enabled: true             # 默认开启；关掉即回到只有 loudnorm 的旧行为
+    window_sec: 1.0           # 局部电平窗（0.2..3.0）
+    hop_sec: 0.1              # 增益更新步长（0.02..0.5，不得大于 window_sec）
+    max_gain_db: 8.0          # 单帧增益上限（0..24）——超过就是素材本身有问题
+    smooth_sec: 0.35          # 增益平滑时间常数（0..3），防止抽吸
 
 # 韵律规划：缓解单人播客语调单调
 # enable: 是否按句注入 prosody
