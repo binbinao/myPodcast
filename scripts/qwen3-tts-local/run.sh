@@ -5,6 +5,7 @@
 #   ./run.sh --daemon       后台启动，日志写 logs/server.log，pid 写 logs/server.pid
 #   ./run.sh --stop         停止后台服务
 #   ./run.sh --status       查看状态
+#   ./run.sh --clean-cache  清空块级合成缓存（不影响服务）
 #   ./run.sh --foreground-cpu  强制 CPU（调试用）
 #
 # 环境变量覆盖：
@@ -13,6 +14,9 @@
 #   QWEN_TTS_PORT        端口（默认 8100）
 #   QWEN_TTS_DEVICE      mps | cpu
 #   QWEN_TTS_DTYPE       float16 | float32
+#   QWEN_TTS_CACHE_DIR   块级缓存目录（默认 $XDG_CACHE_HOME/myPodcast/tts/qwen3-local；
+#                        config.yaml 的 tts.qwen3_local.cache_dir 优先于它）
+#   NUMBA_DISABLE_JIT    默认 1（见下方说明）；设为 0 可显式启用 JIT
 set -u
 
 HERE="$(cd "$(dirname "$0")" && pwd)"
@@ -20,6 +24,24 @@ VENV="${QWEN_TTS_VENV:-/Users/jiduobin/.workbuddy/binaries/python/envs/qwen-tts}
 PY="$VENV/bin/python"
 LOGDIR="$HERE/logs"
 PORT="${QWEN_TTS_PORT:-8100}"
+
+# 依赖漂移兜底：librosa/numba 在某些 numpy×numba 组合下会在首次编译时崩溃。
+# 2026-12-02 实测当前环境（numpy 2.5.3 / numba 0.67.0）不设也能跑，但重装依赖
+# 无法保证解析到同一组合，故默认关闭 JIT（合成质量不受影响）；显式设 0 即恢复。
+export NUMBA_DISABLE_JIT="${NUMBA_DISABLE_JIT:-1}"
+
+# 清理缓存交给 Python（与合成侧共用同一套目录优先级，避免两边解析不一致）；
+# 用项目 .venv 是因为它一定装了 yaml，能读到 config.yaml 里的 cache_dir。
+if [ "${1:-}" = "--clean-cache" ]; then
+  ROOT="$(cd "$HERE/../.." && pwd)"
+  PY="$ROOT/.venv/bin/python"
+  [ -x "$PY" ] || PY="$(command -v python3 || true)"
+  if [ -z "$PY" ]; then
+    echo "✗ 未找到 python3，无法解析缓存目录"
+    exit 1
+  fi
+  cd "$ROOT" && exec "$PY" -m src.backends.chunk_cache_cli --clean
+fi
 
 if [ ! -x "$PY" ]; then
   echo "✗ 未找到 Python 环境：$VENV"

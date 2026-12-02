@@ -21,11 +21,11 @@ sys.path.insert(0, str(ROOT))
 
 try:
     from src import backends  # noqa: F401 — triggers @register
+    from src.backends._qwen3_voices import _EMO_INSTRUCTIONS  # noqa: E402
     from src.backends.qwen3_local import (  # noqa: E402
         DEFAULT_BASE_URL,
         SPEAKERS,
         Qwen3LocalBackend,
-        _EMO_INSTRUCTIONS,
         _health,
         _speak_sync,
         build_instruct,

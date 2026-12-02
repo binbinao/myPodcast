@@ -73,6 +73,8 @@ python3.13 -m venv .venv
 | `src/audio_probe.py` | 音频验收探针：silencedetect 切 `>=5 s` 语音泡，逐泡 `ebur128` I，报极差（阈值 2.0 LU）；CLI：`python -m src.audio_probe <episode.mp3...> [--json]` |
 | `src/backends/{qwen3_local,edge,minimax,qwen_tts,fishspeech}.py` | TTS 后端实现 |
 | `src/backends/qwen3_local.py` | 本机 Qwen3-TTS 后端（客户端）；服务实现体在 `scripts/qwen3-tts-local/` |
+| `src/backends/_chunk_cache.py` | 块级 TTS 缓存：key 组成、原子落盘、可解码校验、`--clean` 清理 CLI |
+| `src/backends/_qwen3_voices.py` | Qwen3-TTS 音色表与 emotion→instruct 映射（稳定数据） |
 | `src/prosody.py` | 韵律规划。heuristic（零依赖，按标点） / llm（按情绪打标）；缓解单人播客单调 |
 | `src/voicecaster.py` | 智能音色选型。frontmatter `voice` > LLM 推断 > 启发式 5 类文章分类 > 默认 |
 | `src/feed.py` | shownotes / RSS(`feed.xml`) / 暗色节目站(`index.html`) |

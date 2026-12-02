@@ -5,6 +5,7 @@
 #   ./scripts/start-qwen-tts-local.sh --stop    停止
 #   ./scripts/start-qwen-tts-local.sh --status  状态
 #   ./scripts/start-qwen-tts-local.sh --fg      前台启动（看实时输出）
+#   ./scripts/start-qwen-tts-local.sh --clean-cache  清空块级合成缓存
 #
 # 服务实现体就在本仓库内：scripts/qwen3-tts-local/
 # 只有两样在仓库外（体积大 + 与仓库依赖冲突，故不入库）：
@@ -22,6 +23,18 @@ TOOL="${QWEN_TTS_TOOL_DIR:-$HERE/qwen3-tts-local}"
 VENV="${QWEN_TTS_VENV:-/Users/jiduobin/.workbuddy/binaries/python/envs/qwen-tts}"
 MODEL="${QWEN_TTS_MODEL_PATH:-/Users/jiduobin/.workbuddy/models/Qwen3-TTS-12Hz-1.7B-CustomVoice}"
 PORT="${QWEN_TTS_PORT:-8100}"
+
+# 清理缓存只删目录，不需要 python 环境/权重，故放在前置检查之前。
+if [ "${1:-}" = "--clean-cache" ]; then
+  ROOT="$(cd "$HERE/.." && pwd)"
+  PY="$ROOT/.venv/bin/python"
+  [ -x "$PY" ] || PY="$(command -v python3 || true)"
+  if [ -z "$PY" ]; then
+    echo "✗ 未找到 python3，无法解析缓存目录"
+    exit 1
+  fi
+  cd "$ROOT" && exec "$PY" -m src.backends.chunk_cache_cli --clean
+fi
 
 if [ ! -x "$TOOL/run.sh" ]; then
   echo "✗ 未找到服务实现体：$TOOL/run.sh"

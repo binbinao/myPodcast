@@ -19,54 +19,32 @@
   M1 Pro 上 RTF 约 2-4，一集 15 分钟音频要跑 30-60 分钟，没有进度条是无法忍受的。
 - **chunk_chars 默认 200**（约 45 秒音频/块）：块小 → 进度细 → 单块失败重试代价小。
 - **健康检查前置**：服务没起时立刻报错并给出一行启动命令，而不是重试到超时。
+- **块级磁盘缓存**：块 key = 文本 + 音色 + 语气指令 + 语言 + 语速 + 格式 + 模型标识
+  + 切块器版本；命中直接复用磁盘字节，未命中合成后原子落盘。中断重跑只补缺的块。
 """
 from __future__ import annotations
 
 import asyncio
 import re
-import shutil
-import subprocess
 import tempfile
 import time
+from functools import partial
 from pathlib import Path
 from typing import Any
 
 import requests
 
+from ._chunk_cache import (
+    CHUNKER_VERSION, ChunkCache, cache_root, make_key, model_fingerprint,
+    synth_with_cache,
+)
+# 音色表与情绪映射是稳定数据，单独一层；此处再导出以兼容既有 import
+from ._qwen3_voices import SPEAKERS, build_instruct
 from .base import Backend, register
+from ..ffmpeg_util import probe_duration, run as ff_run
 from ..log import logger as log
 
 DEFAULT_BASE_URL = "http://127.0.0.1:8100"
-
-# 9 个预置音色（Qwen3-TTS-12Hz-1.7B-CustomVoice 官方音色表）
-SPEAKERS = {
-    "Vivian": "明亮微飒·年轻女声",
-    "Serena": "温暖柔和·年轻女声",
-    "Uncle_Fu": "醇厚低沉·成熟男声",
-    "Dylan": "北京口音·青年男声",
-    "Eric": "成都口音·活泼男声",
-    "Ryan": "节奏感强·男声（英文母语）",
-    "Aiden": "阳光美式·男声（英文母语）",
-    "Ono_Anna": "轻快日系·女声",
-    "Sohee": "温暖韩系·女声",
-}
-
-# prosody emotion 标签 → 自然语言指令（instruct）
-_EMO_INSTRUCTIONS = {
-    "happy": "用轻快愉悦的语气",
-    "excited": "用兴奋昂扬的语气",
-    "sad": "用低沉伤感的语气",
-    "angry": "用愤怒的语气",
-    "fearful": "用紧张不安的语气",
-    "surprised": "用惊讶的语气",
-    "calm": "用平静沉稳的语气",
-    "fluent": "用流畅自然的语气",
-    "whisper": "用轻声细语的语气",
-    "neutral": "用自然平稳的语气",
-    "question": "用带疑问上扬的语气",
-    "thoughtful": "用沉思的语气",
-    "serious": "用严肃认真的语气",
-}
 
 
 def chunk_text(text: str, max_chars: int) -> list[str]:
@@ -93,35 +71,23 @@ def chunk_text(text: str, max_chars: int) -> list[str]:
     return chunks
 
 
-def build_instruct(seg: dict[str, Any], base: str, use_emotion: bool) -> str | None:
-    """段 emotion → instruct 自然语言指令。"""
-    instructions = base or ""
-    if use_emotion and seg.get("emotion"):
-        emo = str(seg["emotion"])
-        if emo in _EMO_INSTRUCTIONS and emo != "calm":
-            prefix = _EMO_INSTRUCTIONS[emo]
-            instructions = f"{prefix}，{instructions}" if instructions else f"{prefix}，自然流畅，适合播客朗读"
-    return instructions or None
-
-
 def _silence(p: Path, ms: int, sample_rate: int = 24000) -> None:
-    subprocess.run([
+    ff_run([
         "ffmpeg", "-y", "-f", "lavfi",
         "-i", f"anullsrc=channel_layout=mono:sample_rate={sample_rate}",
         "-t", f"{ms / 1000:.3f}", "-acodec", "libmp3lame", "-q:a", "9", str(p),
-    ], capture_output=True, check=True)
+    ], step="生成段间静音")
 
 
-def _dur(p: Path) -> int:
-    r = subprocess.run(
-        ["ffprobe", "-v", "error", "-show_entries", "format=duration",
-         "-of", "default=nw=1:nk=1", str(p)],
-        capture_output=True, text=True,
-    )
-    try:
-        return int(float(r.stdout.strip()))
-    except ValueError:
-        return 0
+def _audio_ok(data: bytes) -> bool:
+    """缓存块校验：ffprobe 能读出非零时长才算可用，防半截文件冒充缓存命中。"""
+    with tempfile.NamedTemporaryFile(suffix=".mp3") as f:
+        f.write(data)
+        f.flush()
+        try:
+            return probe_duration(Path(f.name)) > 0.05
+        except Exception:  # noqa: BLE001 - 解析失败即视为不可用
+            return False
 
 
 def _health(base_url: str, timeout: int = 5) -> dict[str, Any]:
@@ -203,6 +169,10 @@ class Qwen3LocalBackend(Backend):
         eng = info.get("engine", {})
         log.info(f"      本地服务就绪 device={eng.get('device')} dtype={eng.get('dtype')} "
                  f"attn={eng.get('attn_implementation')}")
+        # 模型指纹取自服务自报的 model_path（换权重/换机器都会变）
+        model_fp = model_fingerprint(eng.get("model_path"))
+        if model_fp == "unknown":
+            log.warning("      模型指纹未知（服务未报 model_path），缓存可能跨模型复用")
 
         default_voice = voice_map.get("default", "Serena")
 
@@ -222,17 +192,32 @@ class Qwen3LocalBackend(Backend):
         log.info(f"      {len(segments)} 段 → {len(jobs)} 块 / {total_chars} 字；"
                  f"预计音频 {total_chars / 4.5 / 60:.1f} 分钟")
 
+        cache = ChunkCache(
+            cache_root(tts_cfg.get("cache_dir")),
+            enabled=bool(tts_cfg.get("cache", True)),
+            validator=_audio_ok,
+        )
+        if cache.enabled:
+            log.info(f"      缓存目录 {cache.root}")
+        baseline = cache.load_baseline()
+
         with tempfile.TemporaryDirectory() as tmp:
             tmp_p = Path(tmp)
             files: list[Path] = []
             t_start = time.perf_counter()
             done_chars = 0
             for idx, (text, voice, instr) in enumerate(jobs):
-                audio = await _speak(
-                    text, voice, instruct=instr, base_url=base_url,
+                key = make_key(
+                    text=text, voice=voice, instruct=instr or "",
+                    language=language, speed=speed, format=fmt,
+                    model=model_fp, chunker=CHUNKER_VERSION,
+                )
+                speak = partial(
+                    _speak, text, voice, instruct=instr, base_url=base_url,
                     language=language, response_format=fmt,
                     speed=speed, timeout=timeout_sec,
                 )
+                audio = await synth_with_cache(cache, key, speak)
                 p = tmp_p / f"{idx:04d}.{fmt}"
                 p.write_bytes(audio)
                 files.append(p)
@@ -243,6 +228,18 @@ class Qwen3LocalBackend(Backend):
                 log.info(f"      [{idx + 1}/{len(jobs)}] {voice:<9} "
                          f"{done_chars}/{total_chars} 字  已用 {el / 60:.1f}min  "
                          f"预计剩 {eta / 60:.1f}min")
+
+            elapsed = time.perf_counter() - t_start
+            if cache.enabled:
+                log.info(f"      缓存命中 {cache.hits} 块 / 未命中 {cache.misses} 块"
+                         f"（共 {len(jobs)} 块）")
+                if baseline and int(baseline.get("chunks") or 0) == len(jobs):
+                    prev = float(baseline.get("elapsed_sec") or 0)
+                    if prev > 0:
+                        log.info(f"      上次同样 {baseline.get('chunks')} 块耗时 "
+                                 f"{prev / 60:.1f}min，本次 {elapsed / 60:.1f}min"
+                                 f"（{elapsed / prev - 1:+.0%}）")
+                cache.save_baseline(elapsed, len(jobs))
 
             # 段间停顿：以「段边界」为准，而不是块边界
             # 逐段合成后按段拼接，段间插入 pause_ms
@@ -275,16 +272,12 @@ class Qwen3LocalBackend(Backend):
             concat_part = "".join(f"[a{j}]" for j in range(n))
             filter_desc = f"{chain}{concat_part}concat=n={n}:v=0:a=1[cat];[cat]aresample=24000[out]"
 
-            if not shutil.which("ffmpeg"):
-                raise RuntimeError("拼接需要 ffmpeg，未找到")
-            r = subprocess.run(
+            ff_run(
                 ["ffmpeg", "-y", *inputs, "-filter_complex", filter_desc,
                  "-map", "[out]", "-c:a", "libmp3lame", "-ar", "24000",
                  "-ac", "1", "-b:a", "96k", str(out_path)],
-                capture_output=True, text=True,
+                step="拼接音频",
             )
-            if r.returncode != 0:
-                raise RuntimeError(f"ffmpeg concat 失败 (exit {r.returncode}): {r.stderr[-600:]}")
 
-            log.info(f"      合成总耗时 {(time.perf_counter() - t_start) / 60:.1f}min")
-        return _dur(out_path)
+            log.info(f"      合成总耗时 {elapsed / 60:.1f}min")
+        return int(probe_duration(out_path))

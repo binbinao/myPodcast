@@ -109,6 +109,8 @@ tts:
     format: "mp3"            # mp3 | wav（服务端编码）
     instructions: ""         # 全局语气指令（自然语言），如"用沉稳亲和的电台主播腔"
     use_emotion: true        # 把 prosody emotion 标签翻译成 instruct 注入
+    cache: true              # 块级缓存：中断重跑只补缺失的块
+    cache_dir: ""            # 空 = $XDG_CACHE_HOME/myPodcast/tts/qwen3-local
 
   # MiniMax 配置（仅当 backend=minimax 时生效）
   minimax:

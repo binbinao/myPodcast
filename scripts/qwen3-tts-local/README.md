@@ -106,6 +106,25 @@ cd <myPodcast 仓库根>/scripts/qwen3-tts-local
 
 就绪后 <http://127.0.0.1:8100/docs> 有交互式 API 文档。
 
+### 块级缓存（中断续跑）
+
+合成按块落盘缓存（默认 `$XDG_CACHE_HOME/myPodcast/tts/qwen3-local/`）。中途失败后重跑，
+已完成的块直接复用、不再请求服务；日志会打印 `缓存命中 N 块 / 未命中 M 块` 与
+「上次同样 N 块耗时 X min，本次 Y min」，便于确认续跑是否生效。
+
+```bash
+./scripts/start-qwen-tts-local.sh --clean-cache   # 清空缓存（先打印占用再删）
+```
+
+key 覆盖 文本 / 音色 / 语气指令 / 语言 / 语速 / 格式 / 模型指纹 / 切块器版本 ——
+改动任一项都会重新合成，不会拿旧音色冒充。模型指纹取自服务 `/health` 的
+`engine.model_path`（目录名 + 权重大小 + mtime），换权重/换机器都会失效。
+
+位置优先级：`tts.qwen3_local.cache_dir` > `QWEN_TTS_CACHE_DIR` >
+`$XDG_CACHE_HOME/myPodcast/tts/qwen3-local`。清理与合成共用同一套解析
+（`python -m src.backends.chunk_cache_cli`），不会出现「命令说清了、实际没清」。
+`cache: false` 可整体关闭。
+
 ### HTTP 接口（OpenAI 兼容）
 
 ```bash
@@ -225,3 +244,5 @@ cd ~/Documents/GitHub/Personal/myPodcast
 | 启动 90s 未就绪 | 模型首次加载慢 / 磁盘冷 | 看 `logs/server.log` |
 | `Missing dependencies for SOCKS support` | pip 被 socks 代理污染 | 取消 `ALL_PROXY` 等环境变量 |
 | 音色听起来不像中文母语者 | 用了非中文音色说中文 | 模型卡明确建议**用各音色的母语**效果最好 |
+| 首次合成时 numba/librosa 编译崩溃 | 历史依赖组合（numpy×numba）解析结果不同 | 已在 `run.sh` 兜底 `NUMBA_DISABLE_JIT=1`；要显式开 JIT 用 `NUMBA_DISABLE_JIT=0` |
+| 磁盘被 TTS 缓存占满 | 块级缓存只增不删（本期无 LRU 剪枝） | `./scripts/start-qwen-tts-local.sh --clean-cache` |
