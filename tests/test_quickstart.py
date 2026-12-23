@@ -100,6 +100,21 @@ class TestPreviewValidation(unittest.TestCase):
             self.assertEqual(copied.read_bytes(), b"data")
             self.assertIn(b"git-lfs", audio.read_bytes())
 
+    def test_prepare_preview_reports_lfs_failure(self) -> None:
+        with tempfile.TemporaryDirectory() as td:
+            root = Path(td) / "root"
+            preview = Path(td) / "preview"
+            audio = root / "output" / "series" / "demo" / "ep-01" / "episode.mp3"
+            audio.parent.mkdir(parents=True)
+            audio.write_bytes(b"version https://git-lfs.github.com/spec/v1\n")
+            (root / "drafts").mkdir()
+            failure = subprocess.CalledProcessError(
+                2, ["git", "lfs", "smudge"], stderr=b"network unavailable"
+            )
+            with mock.patch.object(support.subprocess, "run", side_effect=failure):
+                with self.assertRaisesRegex(SystemExit, "network unavailable"):
+                    support.prepare_preview(root, preview)
+
 
 class TestQuickstartAssets(unittest.TestCase):
     def test_article_is_single_solo_episode(self) -> None:

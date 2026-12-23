@@ -81,13 +81,21 @@ def prepare_preview(root: Path, output: Path) -> None:
         if not is_pointer:
             continue
         with pointer.open("rb") as handle:
-            result = subprocess.run(
-                ["git", "lfs", "smudge"],
-                cwd=root,
-                stdin=handle,
-                capture_output=True,
-                check=True,
-            )
+            try:
+                result = subprocess.run(
+                    ["git", "lfs", "smudge"],
+                    cwd=root,
+                    stdin=handle,
+                    capture_output=True,
+                    check=True,
+                )
+            except subprocess.CalledProcessError as error:
+                detail = error.stderr.decode(errors="replace").strip().splitlines()
+                reason = detail[-1] if detail else "未知错误"
+                raise SystemExit(
+                    f"无法还原预览音频 {pointer.name}: {reason}\n"
+                    "请确认 git-lfs 已安装、当前仓库有可用 remote，且网络能访问 GitHub LFS。"
+                ) from error
         pointer.write_bytes(result.stdout)
         restored += 1
     print(f"预览输入准备完成: 还原 LFS 音频 {restored} 个")
