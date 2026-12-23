@@ -2,6 +2,7 @@
 __pycache__/
 *.pyc
 .venv/
+.quickstart/
 output/manifest.json.bak
 
 # 系统 / 助手内部状态

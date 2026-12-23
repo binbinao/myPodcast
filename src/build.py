@@ -7,6 +7,7 @@
 from __future__ import annotations
 
 import argparse
+import os
 import re
 import shutil
 import sys
@@ -24,6 +25,15 @@ from .ingest import parse_script, slugify
 from .stages import stage_of, stage_warning
 from .tts import build_episode_audio
 from .voicecaster import cast as vc_cast
+
+
+def load_config(config_path: Path) -> dict[str, Any]:
+    """读取配置；显式设置 TTS_BACKEND 时仅覆盖本次进程的 TTS 后端。"""
+    cfg = yaml.safe_load(Path(config_path).read_text(encoding="utf-8"))
+    backend = os.environ.get("TTS_BACKEND", "").strip().lower()
+    if backend:
+        cfg.setdefault("tts", {})["backend"] = backend
+    return cfg
 
 
 def run_one(
@@ -242,7 +252,7 @@ def run(
     force: bool = False,
     voice_override: str | None = None,
 ) -> None:
-    cfg = yaml.safe_load(Path(config_path).read_text(encoding="utf-8"))
+    cfg = load_config(config_path)
     out_dir = Path(out_dir)
     base_dir = Path(config_path).resolve().parent
 
