@@ -82,20 +82,15 @@ class TestDefaultBackendContract(unittest.TestCase):
             "tts.qwen3_local.base_url 必须指向本机常驻服务",
         )
 
-    def test_ci_env_hint_does_not_change_backend(self):
-        """CI 里设的 TTS_BACKEND 环境变量代码并不消费——防止有人误以为它能覆盖。
+    def test_backend_env_override_is_explicit(self):
+        """TTS_BACKEND 只在显式设置时覆盖配置；默认仍由 config.yaml 决定。"""
+        from unittest import mock
+        from src.build import load_config
 
-        workflow 的 publish.yml 设了 `TTS_BACKEND: edge-tts`，但 src/ 下没有任何
-        代码读它；CI 靠 `--skip-audio` 跳过 TTS 才没炸。这条断言把这个事实钉住：
-        一旦有人真的实现了 env 覆盖，这里会红，提醒同步修 workflow。
-        """
-        src_text = "\n".join(
-            p.read_text(encoding="utf-8") for p in (ROOT / "src").rglob("*.py")
-        )
-        self.assertNotIn(
-            "TTS_BACKEND", src_text,
-            "src/ 开始消费 TTS_BACKEND 了：请同步更新 .github/workflows/publish.yml",
-        )
+        with mock.patch.dict("os.environ", {}, clear=True):
+            self.assertEqual(load_config(CONFIG_PATH)["tts"]["backend"], "qwen3-local")
+        with mock.patch.dict("os.environ", {"TTS_BACKEND": "edge-tts"}, clear=True):
+            self.assertEqual(load_config(CONFIG_PATH)["tts"]["backend"], "edge-tts")
 
 
 @unittest.skipIf(_SKIP_REASON is not None, _SKIP_REASON or "")

@@ -1,5 +1,18 @@
 # myPodcast
 
+## 开箱快速开始
+
+1. 克隆仓库：`git clone https://github.com/binbinao/myPodcast.git && cd myPodcast`
+2. 运行 `./scripts/quickstart.sh`，脚本会准备 `.venv`、依赖和隔离的示例目录。
+3. 试听仓库自带示例：[`examples/quickstart/quickstart-demo.mp3`](examples/quickstart/quickstart-demo.mp3)。没有 LLM key 也能生成 skeleton 草稿并用 edge-tts 合成。
+4. 预览发布内容：`./scripts/deploy.sh --dry-run`；确认无误后运行 `./scripts/deploy.sh`。
+
+`quickstart` 只写 `.quickstart/`，不会改动 `raw/`、`drafts/` 或 `output/`。默认的
+`qwen3-local` 是进阶可选：需要本机约 4.2GB 模型和独立 venv，先运行
+`./scripts/start-qwen-tts-local.sh`；模型、venv、工具目录和端口都可用环境变量覆盖。
+部署脚本与风险说明见 [`scripts/deploy.sh`](scripts/deploy.sh)，示例再生成方法见
+[`examples/quickstart/README.md`](examples/quickstart/README.md)。
+
 [![GitHub Pages](https://img.shields.io/badge/GitHub_Pages-Live-1f425f?logo=githubpages&logoColor=white)](https://binbinao.github.io/myPodcast/)
 
 把文章、白皮书、长文，自动变成能听的播客。每篇文章按结构智能拆集，LLM 改写为口播稿，TTS 合成多角色音频，产出一个完整 RSS + 节目站。
